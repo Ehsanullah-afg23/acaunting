@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>داشبورد حسابداری</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--text:#1b2433;--muted:#6b7688;--line:#e3e8f0;--brand:#2457d6;--good:#12805c;--bad:#c2362b;--warn:#b7791f}
+@media(prefers-color-scheme:dark){:root{--bg:#0f141c;--card:#171e29;--text:#e8edf5;--muted:#93a0b4;--line:#263040;--brand:#6b93ff;--good:#3ccf9a;--bad:#ff7b6e;--warn:#e9b44c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Vazirmatn,Tahoma,sans-serif;font-size:14px}
+.hidden{display:none!important}
+.center{min-height:100vh;display:grid;place-items:center;padding:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;width:100%;max-width:380px}
+.box h2{margin:0 0 6px}.box p{color:var(--muted);margin:0 0 18px;font-size:13px}
+input{width:100%;padding:11px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font:inherit;direction:ltr;text-align:left}
+button{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:11px 16px;background:var(--brand);color:#fff;font-weight:600}
+.box button{width:100%}
+.err{color:var(--bad);font-size:13px;margin-top:10px;min-height:18px}
+.app{display:flex;min-height:100vh}
+aside{width:210px;background:var(--card);border-inline-end:1px solid var(--line);padding:20px 12px;flex-shrink:0}
+aside .logo{font-weight:700;font-size:16px;padding:6px 10px 18px}
+aside a{display:block;padding:10px 12px;border-radius:9px;color:var(--muted);margin-bottom:4px}
+aside a.on{background:var(--brand);color:#fff;font-weight:600}
+aside small{opacity:.7}
+main{flex:1;padding:24px;min-width:0}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:10px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}
+header .sub{color:var(--muted);font-size:12px}
+.ghost{background:transparent;color:var(--text);border:1px solid var(--line);padding:8px 12px;font-weight:400}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi .l{color:var(--muted);font-size:12px}
+.kpi .v{font-size:20px;font-weight:700;margin-top:6px}
+.kpi .u{font-size:11px;color:var(--muted);font-weight:400}
+.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.card h3{margin:0 0 12px;font-size:14px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.row:first-of-type{border-top:0}
+.row .m{color:var(--muted);font-size:12px}
+.empty{color:var(--muted);font-size:13px;padding:8px 0}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:5px 0 3px}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:6px}
+.bar i.n{background:var(--good)}
+.div .t{display:flex;justify-content:space-between;font-size:13px}
+.div{padding:8px 0}
+@media(max-width:800px){aside{display:none}main{padding:14px}}
+</style>
+</head>
+<body>
+
+<div id="setup" class="center hidden">
+ <div class="box"><h2>اتصال به دیتابیس</h2><p>آدرس پروژه و کلید anon را از Supabase › Settings › API وارد کنید.</p>
+  <input id="cfgUrl" placeholder="https://xxxx.supabase.co">
+  <input id="cfgKey" placeholder="anon public key">
+  <button onclick="saveCfg()">ذخیره</button><div class="err" id="serr"></div></div>
+</div>
+
+<div id="login" class="center hidden">
+ <div class="box"><h2>ورود</h2><p>برای مشاهده‌ی اطلاعات وارد شوید.</p>
+  <input id="em" type="email" placeholder="ایمیل">
+  <input id="pw" type="password" placeholder="رمز عبور" onkeydown="if(event.key==='Enter')doLogin()">
+  <button onclick="doLogin()">ورود</button><div class="err" id="lerr"></div><p style="margin:14px 0 0;text-align:center"><a href="#" onclick="resetCfg();return false" style="color:var(--muted)">تغییر آدرس و کلید دیتابیس</a></p></div>
+</div>
+
+<div id="app" class="app hidden">
+ <aside>
+  <div class="logo">حسابداری شرکت</div>
+  <a class="on">داشبورد</a>
+  <a>فاکتورها <small>(به‌زودی)</small></a>
+  <a>تولید و انبار <small>(به‌زودی)</small></a>
+  <a>اجاره <small>(به‌زودی)</small></a>
+  <a>چک‌ها <small>(به‌زودی)</small></a>
+  <a>گزارش‌ها <small>(به‌زودی)</small></a>
+ </aside>
+ <main>
+  <header>
+   <div><h1>داشبورد</h1><div class="sub" id="stamp"></div></div>
+   <div><button class="ghost" onclick="load()">بازخوانی</button> <button class="ghost" onclick="logout()">خروج</button></div>
+  </header>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid">
+   <div class="card"><h3>عملکرد بخش‌ها</h3><div id="divs"></div></div>
+   <div class="card"><h3>کمبود موجودی</h3><div id="stock"></div></div>
+   <div class="card"><h3>چک‌های در انتظار</h3><div id="chq"></div></div>
+   <div class="card"><h3>اجناس اجاره‌ای برنگشته</h3><div id="rent"></div></div>
+   <div class="card"><h3>بدهکاران (طلب ما)</h3><div id="deb"></div></div>
+   <div class="card"><h3>بستانکاران (بدهی ما)</h3><div id="cred"></div></div>
+  </div>
+ </main>
+</div>
+
+<script>
+const UNIT='تومان'; // واحد پول را اینجا تغییر دهید
+const DIV={fruit_basket:'سبد میوه',fitting:'فتینگ',rental:'اجاره',general:'عمومی'};
+let sb=null;
+const $=id=>document.getElementById(id);
+const nf=n=>Math.round(Number(n)||0).toLocaleString('fa-IR');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fd=d=>d?new Date(d).toLocaleDateString('fa-IR'):'-';
+function show(id){['setup','login','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function cfg(){try{return JSON.parse(localStorage.getItem('cfg')||'null')}catch(e){return null}}
+function clean(v,key){v=(v||'').trim().replace(/\s+/g,'');
+ v=v.replace(/^NEXT_PUBLIC_[A-Z_]+=/,'').replace(/^["']|["']$/g,'');return v}
+function resetCfg(){try{localStorage.removeItem('cfg')}catch(e){}show('setup')}
+function saveCfg(){
+ const u=clean($('cfgUrl').value).replace(/\/+$/,''),k=clean($('cfgKey').value);
+ if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(u)){$('serr').textContent='آدرس پروژه درست نیست. باید شبیه https://xxxx.supabase.co باشد.';return}
+ if(k.length<20){$('serr').textContent='کلید درست نیست.';return}
+ $('serr').textContent='';
+ try{localStorage.setItem('cfg',JSON.stringify({u,k}))}catch(e){}init({u,k})}
+async function init(c){
+ try{
+  if(!window.supabase)throw new Error('کتابخانه‌ی Supabase بارگذاری نشد؛ اینترنت را بررسی کنید.');
+  sb=window.supabase.createClient(c.u,c.k);
+  const {data}=await sb.auth.getSession();
+  if(data.session){show('app');load()}else show('login');
+ }catch(e){show('setup');$('serr').textContent='خطا در اتصال: '+(e.message||e)}
+}
+async function doLogin(){
+ $('lerr').textContent='';
+ const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+ if(error){$('lerr').textContent=/invalid login/i.test(error.message)?'ایمیل یا رمز عبور اشتباه است.':'خطا: '+error.message;return}
+ show('app');load();
+}
+async function logout(){await sb.auth.signOut();show('login')}
+const list=(el,rows,fn)=>{$(el).innerHTML=rows.length?rows.map(fn).join(''):'<div class="empty">موردی وجود ندارد ✓</div>'};
+
+async function load(){
+ try{await load2()}catch(e){$('stamp').textContent='خطا در دریافت اطلاعات: '+(e.message||e)}}
+async function load2(){
+ const [d,s,c,r,p]=await Promise.all([
+  sb.from('v_division_profit').select('*'),
+  sb.from('v_stock').select('*').eq('below_min',true).limit(8),
+  sb.from('v_pending_cheques').select('*').limit(8),
+  sb.from('v_rental_outstanding').select('*').limit(8),
+  sb.from('v_party_balance').select('*').neq('balance',0)
+ ]);
+ const er=[d,s,c,r,p].find(x=>x.error);if(er)throw new Error(er.error.message);
+ const dv=d.data||[],pb=p.data||[];
+ const sum=k=>dv.reduce((a,x)=>a+Number(x[k]||0),0);
+ const rec=pb.filter(x=>x.balance>0).reduce((a,x)=>a+Number(x.balance),0);
+ const pay=pb.filter(x=>x.balance<0).reduce((a,x)=>a+Math.abs(Number(x.balance)),0);
+ const net=sum('net');
+ const K=(l,v,cls='')=>`<div class="card kpi"><div class="l">${l}</div><div class="v ${cls}">${nf(v)} <span class="u">${UNIT}</span></div></div>`;
+ $('kpis').innerHTML=K('کل فروش',sum('sales'))+K('کل خرید',sum('purchases'))+K('هزینه‌ها',sum('expenses'))+
+  K('سود خالص',net,net>=0?'good':'bad')+K('طلب از مشتریان',rec,'good')+K('بدهی به تأمین‌کنندگان',pay,'bad');
+ const mx=Math.max(1,...dv.map(x=>Math.max(Number(x.sales),Number(x.purchases)+Number(x.expenses))));
+ $('divs').innerHTML=dv.map(x=>`<div class="div"><div class="t"><b>${DIV[x.division]||x.division}</b>
+  <span class="${x.net>=0?'good':'bad'}">${nf(x.net)}</span></div>
+  <div class="bar"><i class="n" style="width:${Number(x.sales)/mx*100}%"></i></div>
+  <div class="bar"><i style="width:${(Number(x.purchases)+Number(x.expenses))/mx*100}%;background:var(--bad)"></i></div>
+  <div class="m" style="color:var(--muted);font-size:11px">فروش ${nf(x.sales)} · خرید و هزینه ${nf(Number(x.purchases)+Number(x.expenses))}</div></div>`).join('')||'<div class="empty">هنوز داده‌ای ثبت نشده.</div>';
+ list('stock',s.data||[],x=>`<div class="row"><div>${esc(x.name)}<div class="m">${esc(x.warehouse)}</div></div><div class="bad">${nf(x.qty)} <span class="m">از ${nf(x.min_stock)}</span></div></div>`);
+ list('chq',c.data||[],x=>{const od=x.due_date&&new Date(x.due_date)<new Date();
+  return `<div class="row"><div>${esc(x.party_name||'-')}<div class="m">${x.direction==='received'?'دریافتی':'پرداختی'} · سررسید ${fd(x.due_date)}</div></div><div class="${od?'bad':''}">${nf(x.amount)}</div></div>`});
+ list('rent',r.data||[],x=>`<div class="row"><div>${esc(x.item)}<div class="m">${esc(x.customer)} · موعد ${fd(x.due_back_date)}</div></div><div class="${x.overdue?'bad':'warn'}">${nf(x.not_returned)} عدد${x.overdue?' ⚠':''}</div></div>`);
+ const sorted=[...pb].sort((a,b)=>b.balance-a.balance);
+ list('deb',sorted.filter(x=>x.balance>0).slice(0,5),x=>`<div class="row"><div>${esc(x.name)}</div><div class="good">${nf(x.balance)}</div></div>`);
+ list('cred',sorted.filter(x=>x.balance<0).reverse().slice(0,5),x=>`<div class="row"><div>${esc(x.name)}</div><div class="bad">${nf(Math.abs(x.balance))}</div></div>`);
+ $('stamp').textContent='آخرین بروزرسانی: '+new Date().toLocaleString('fa-IR');
+}
+const c0=cfg();
+if(c0)init(c0);else show('setup');
+setInterval(()=>{if(!$('app').classList.contains('hidden'))load()},60000);
+</script>
+</body>
+</html>
