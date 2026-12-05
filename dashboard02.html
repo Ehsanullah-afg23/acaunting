@@ -55,6 +55,37 @@ a.x{color:var(--bad);cursor:pointer}button:disabled{opacity:.4}
 window.fontsReady=async()=>{try{if(!document.fonts)return;await Promise.all(['400','700','900'].map(w=>document.fonts.load(w+' 14px Vazirmatn','آبپتثجچ ا۱2AaB')));await document.fonts.ready}catch(e){}};
 window.h2c=async(el,o)=>{await window.fontsReady();return window.html2canvas(el,o)};
 window.fontsReady();
+window.pageImg=async cv=>{
+ const jpg=()=>({d:cv.toDataURL('image/jpeg',0.9),f:'JPEG'});
+ try{
+  if(typeof CompressionStream==='undefined')return jpg();
+  const w=cv.width,h=cv.height,n=w*h,px=cv.getContext('2d').getImageData(0,0,w,h).data;
+  const cnt=new Uint32Array(32768),sr=new Uint32Array(32768),sg=new Uint32Array(32768),sb=new Uint32Array(32768),key=new Uint16Array(n);
+  for(let i=0,p=0;i<n;i++,p+=4){const r=px[p],g=px[p+1],b=px[p+2],k=((r>>3)<<10)|((g>>3)<<5)|(b>>3);key[i]=k;cnt[k]++;sr[k]+=r;sg[k]+=g;sb[k]+=b}
+  const bins=[];for(let k=0;k<32768;k++)if(cnt[k])bins.push(k);
+  bins.sort((a,b)=>cnt[b]-cnt[a]);
+  const P=bins.slice(0,256),pr=[],pg=[],pb=[];
+  P.forEach(k=>{pr.push(Math.round(sr[k]/cnt[k]));pg.push(Math.round(sg[k]/cnt[k]));pb.push(Math.round(sb[k]/cnt[k]))});
+  const map=new Uint8Array(32768);
+  P.forEach((k,j)=>map[k]=j);
+  for(let t=P.length;t<bins.length;t++){const k=bins[t],r=Math.round(sr[k]/cnt[k]),g=Math.round(sg[k]/cnt[k]),b=Math.round(sb[k]/cnt[k]);let best=0,bd=1e9;
+   for(let j=0;j<P.length;j++){const d=(r-pr[j])**2+(g-pg[j])**2+(b-pb[j])**2;if(d<bd){bd=d;best=j}}map[k]=best}
+  const raw=new Uint8Array((w+1)*h);
+  for(let y=0,o=0,i=0;y<h;y++){raw[o++]=0;for(let x=0;x<w;x++)raw[o++]=map[key[i++]]}
+  const cs=new CompressionStream('deflate'),wr=cs.writable.getWriter();wr.write(raw);wr.close();
+  const idat=new Uint8Array(await new Response(cs.readable).arrayBuffer());
+  const crcT=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let j=0;j<8;j++)c=c&1?0xEDB88320^(c>>>1):c>>>1;crcT[i]=c>>>0}
+  const chunk=(type,data)=>{const o=new Uint8Array(12+data.length),dv=new DataView(o.buffer);dv.setUint32(0,data.length);
+   for(let i=0;i<4;i++)o[4+i]=type.charCodeAt(i);o.set(data,8);let c=0xFFFFFFFF;for(let i=4;i<8+data.length;i++)c=crcT[(c^o[i])&255]^(c>>>8);dv.setUint32(8+data.length,(c^0xFFFFFFFF)>>>0);return o};
+  const ih=new Uint8Array(13),dh=new DataView(ih.buffer);dh.setUint32(0,w);dh.setUint32(4,h);ih[8]=8;ih[9]=3;
+  const pl=new Uint8Array(P.length*3);P.forEach((_,j)=>{pl[j*3]=pr[j];pl[j*3+1]=pg[j];pl[j*3+2]=pb[j]});
+  const parts=[Uint8Array.of(137,80,78,71,13,10,26,10),chunk('IHDR',ih),chunk('PLTE',pl),chunk('IDAT',idat),chunk('IEND',new Uint8Array(0))];
+  let len=0;parts.forEach(a=>len+=a.length);const png=new Uint8Array(len);let off=0;parts.forEach(a=>{png.set(a,off);off+=a.length});
+  let bin='';for(let i=0;i<png.length;i+=0x8000)bin+=String.fromCharCode.apply(null,png.subarray(i,i+0x8000));
+  const d='data:image/png;base64,'+btoa(bin),j=jpg();
+  return d.length<=j.d.length?{d,f:'PNG'}:j;
+ }catch(e){return jpg()}
+};
 </script>
 <script>
 /* لایه‌ی اتصال: همان رابط claude.use('db'/'user'/'downloads') برنامه‌ی اصلی، روی Supabase */
@@ -261,7 +292,7 @@ tr.innerHTML=(mg?`<td colspan="${sp}" style="${cs}font-weight:bold;white-space:n
 t.appendChild(tr);if(!fits()){t.removeChild(tr);np();t=mt();t.appendChild(tr)}})};
 np();blk(head.replace('<!--LOGO-->',hdrCell(HF.hdr)));blocks.forEach(b=>b.sec?(cur=SET.hf[b.sec]||HF,np(),blk(b.head.replace('<!--LOGO-->',hdrCell(cur.hdr)))):b.t?tbl(b.t,b.head,b.rows,b.tot,b.cc):blk(b.h));
 pg.forEach((p,i)=>{const ft=document.createElement('div');ft.style.cssText='position:absolute;left:0;right:0;bottom:'+ftBottom(p._ft)+'px;font-size:11px;color:#666';ft.innerHTML=ftrHtml(p._ft,'صفحه '+(i+1)+' از '+pg.length+' — '+label);p.appendChild(ft)});
-try{const doc=new window.jspdf.jsPDF(land?'l':'p','mm','a4');for(let i=0;i<pg.length;i++){const cv=await h2c(pg[i],{scale:2,backgroundColor:'#fff'});if(i)doc.addPage();doc.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',0,0,land?297:210,land?210:297)}
+try{const doc=new window.jspdf.jsPDF({orientation:land?'l':'p',unit:'mm',format:'a4',compress:true});for(let i=0;i<pg.length;i++){const cv=await h2c(pg[i],{scale:2,backgroundColor:'#fff'}),im=await pageImg(cv);if(i)doc.addPage();doc.addImage(im.d,im.f,0,0,land?297:210,land?210:297)}
 await save(fn,doc.output('arraybuffer'))}finally{document.body.removeChild(st)}}
 function xlsPrep(s){if(!s.tbl)return s;const hd=s.rows[0];let data=s.rows.slice(1),tot=null;const l=data[data.length-1];
 if(l&&String(l.find(x=>x!==''&&x!=null)??'').startsWith('جمع'))tot=data.pop();const X=expandCols(hd,data,tot);X.rows.forEach(r=>{if(X.cols[0]=='ردیف'&&!r.sub)r[0]=r[0]===''?'':+r[0]});const fixRow=r=>{const sp=mgSpan(X.cols,r);if(sp>1){const lab=r.find((v,j)=>j<sp&&v!=='');for(let j=0;j<sp;j++)r[j]='';r[0]=lab;r.sp=sp}};X.rows.forEach(r=>{if(r.sub)fixRow(r)});if(X.tot)fixRow(X.tot);
@@ -400,9 +431,9 @@ const rw=(l,val,col,bg)=>`<tr><td style="${cs}text-align:right${bg?';background:
 const qr=(l,val,u)=>`<tr><td style="${cs}text-align:right">${l}</td><td style="${cs}font-weight:bold">${f1(val)} ${u}</td></tr>`;
 blk(`<table style="width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px">${rw('جمله پول (جمع فاکتور)',T.tot,'#1d4ed8')}${v.dc?rw('تخفیف',v.dc,'#000'):''}${rw('باقی‌داری سابقه',v.pv,'#000')}${rw('جمله باقی‌داری (سابقه + فاکتور'+(v.dc?' − تخفیف':'')+')',T.tp,'#000')}${v.pay?rw('رسید پول',v.pay,'#1d4ed8'):''}${rw('باقی نهایی',T.rem,'#d00',1)}${qr('جمله عدد',T.pcs,'عدد')}${T.bags?qr('جمله بوری',T.bags,'بوری'):''}</table><div style="display:flex;justify-content:space-between;margin-top:16px;font-size:12px"><div>امضای فروشنده: ..............</div><div>امضای خریدار: ..............</div></div>`);
 pg.forEach((p,i)=>{const ft=document.createElement('div');ft.style.cssText='position:absolute;left:0;right:0;bottom:'+ftBottom(FT)+'px;font-size:11px;color:#666';ft.innerHTML=ftrHtml(FT,'صفحه '+(i+1)+' از '+pg.length);p.appendChild(ft)});
-try{const doc=new window.jspdf.jsPDF(mode=='print'?{orientation:'l',unit:'mm',format:'a4'}:{orientation:'p',unit:'mm',format:'a5'});
-for(let i=0;i<pg.length;i++){const cv=await h2c(pg[i],{scale:2,backgroundColor:'#fff'}),im=cv.toDataURL('image/jpeg',0.92);if(i)doc.addPage();
-if(mode=='print'){doc.addImage(im,'JPEG',0,0,148.5,210);doc.addImage(im,'JPEG',148.5,0,148.5,210);doc.setDrawColor(150);doc.setLineDashPattern([2,2],0);doc.line(148.5,0,148.5,210)}else doc.addImage(im,'JPEG',0,0,148,210)}
+try{const doc=new window.jspdf.jsPDF(mode=='print'?{orientation:'l',unit:'mm',format:'a4',compress:true}:{orientation:'p',unit:'mm',format:'a5',compress:true});
+for(let i=0;i<pg.length;i++){const cv=await h2c(pg[i],{scale:2,backgroundColor:'#fff'}),im=await pageImg(cv);if(i)doc.addPage();
+if(mode=='print'){doc.addImage(im.d,im.f,0,0,148.5,210);doc.addImage(im.d,im.f,148.5,0,148.5,210);doc.setDrawColor(150);doc.setLineDashPattern([2,2],0);doc.line(148.5,0,148.5,210)}else doc.addImage(im.d,im.f,0,0,148,210)}
 await save(fnm(mode=='print'?'فاکتور-فروش-پرینت':'فاکتور-فروش','pdf',v.c+'-'+v.b),doc.output('arraybuffer'))}finally{document.body.removeChild(st)}}
 async function invXls(v){const T=invTot(v),u='افغانی',hb=v.L.some(x=>x.un=='بوری'),z=(l,val)=>hb?[l,'','','','','',val,u]:[l,'','','','',val,u];
 const rows=[['فاکتور فروش'],['شماره فاکتور',v.b],['مشتری',v.c],['تاریخ',v.d]].concat([['ساعت',nowKd().slice(11)],[],hb?['ردیف','نوع جنس','تعداد','واحد','تعداد به عدد','نرخ','مقدار پول','کرنسی']:['ردیف','نوع جنس','تعداد','واحد','نرخ','مقدار پول','کرنسی']],v.L.map((x,i)=>hb?[i+1,itn(x.i),x.un=='بوری'?x.n:x.q,x.un||'عدد',x.q,x.r,x.q*x.r,u]:[i+1,itn(x.i),x.q,'عدد',x.r,x.q*x.r,u]),[[],z('جمله پول (جمع فاکتور)',T.tot)],v.dc?[z('تخفیف',v.dc)]:[],[z('باقی‌داری سابقه',v.pv),z('جمله باقی‌داری',T.tp)],v.pay?[z('رسید پول',v.pay)]:[],[z('باقی نهایی',T.rem)],[['جمله عدد',T.pcs,'عدد']],T.bags?[['جمله بوری',T.bags,'بوری']]:[]);
@@ -514,9 +545,9 @@ v.L.forEach((x,k)=>addR([k+1,itn(x.i),f(x.en??x.q),x.un||'عدد'].concat(hb?[f(
 addR(['','جمع کل','','' ].concat(hb?[f(T.pcs)]:[],['',f(T.tot),'افغانی']),1);
 blk(`<div style="margin-top:8px;font-size:13px">تعداد بوری: <b>${f(T.bags)}</b> بوری</div><div style="display:flex;justify-content:space-between;gap:16px;margin-top:16px"><div style="flex:1;text-align:center;font-size:12px">محل امضای مدیر<div style="height:62px;border:1px solid #222;margin-top:4px"></div></div><div style="flex:1;text-align:center;font-size:12px">شصت موتروان<div style="height:62px;border:1px solid #222;margin-top:4px"></div></div></div>`);
 pg.forEach((p,i)=>{const ft=document.createElement('div');ft.style.cssText='position:absolute;left:0;right:0;bottom:'+ftBottom(FT)+'px;font-size:11px;color:#666';ft.innerHTML=ftrHtml(FT,'صفحه '+(i+1)+' از '+pg.length);p.appendChild(ft)});
-try{const doc=new window.jspdf.jsPDF(mode=='print'?{orientation:'l',unit:'mm',format:'a4'}:{orientation:'p',unit:'mm',format:'a5'});
-for(let i=0;i<pg.length;i++){const cv=await h2c(pg[i],{scale:2,backgroundColor:'#fff'}),im=cv.toDataURL('image/jpeg',0.92);if(i)doc.addPage();
-if(mode=='print'){doc.addImage(im,'JPEG',0,0,148.5,210);doc.addImage(im,'JPEG',148.5,0,148.5,210);doc.setDrawColor(150);doc.setLineDashPattern([2,2],0);doc.line(148.5,0,148.5,210)}else doc.addImage(im,'JPEG',0,0,148,210)}
+try{const doc=new window.jspdf.jsPDF(mode=='print'?{orientation:'l',unit:'mm',format:'a4',compress:true}:{orientation:'p',unit:'mm',format:'a5',compress:true});
+for(let i=0;i<pg.length;i++){const cv=await h2c(pg[i],{scale:2,backgroundColor:'#fff'}),im=await pageImg(cv);if(i)doc.addPage();
+if(mode=='print'){doc.addImage(im.d,im.f,0,0,148.5,210);doc.addImage(im.d,im.f,148.5,0,148.5,210);doc.setDrawColor(150);doc.setLineDashPattern([2,2],0);doc.line(148.5,0,148.5,210)}else doc.addImage(im.d,im.f,0,0,148,210)}
 await save(fnm(mode=='print'?'برگه-انتقال-پرینت':'برگه-انتقال','pdf',v.b),doc.output('arraybuffer'))}finally{document.body.removeChild(st)}}
 async function tfXls(v){const T=tfTot(v),u='افغانی',hb=v.L.some(x=>x.un=='بوری'),z=(l,val,un)=>{const r=new Array(hb?8:7).fill('');r[0]=l;r[hb?6:5]=val;r[hb?7:6]=un;return r};
 const head=['ردیف','نوع جنس','تعداد','واحد'].concat(hb?['تعداد (عدد)']:[],['نرخ','مقدار پول','کرنسی']);
