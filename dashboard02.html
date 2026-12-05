@@ -55,6 +55,10 @@ a.x{color:var(--bad);cursor:pointer}button:disabled{opacity:.4}
 window.fontsReady=async()=>{try{if(!document.fonts)return;await Promise.all(['400','700','900'].map(w=>document.fonts.load(w+' 14px Vazirmatn','آبپتثجچ ا۱2AaB')));await document.fonts.ready}catch(e){}};
 window.h2c=async(el,o)=>{await window.fontsReady();return window.html2canvas(el,o)};
 window.fontsReady();
+window.fitW=(t,cw)=>{for(let n=0;n<10;n++){const w=t.getBoundingClientRect().width;if(w<=cw+0.5)return;
+ const cells=[...t.querySelectorAll('td,th')],fs=cells.map(c=>parseFloat(getComputedStyle(c).fontSize)||13),mn=Math.min(...fs);
+ let r=Math.max(0.4,cw/w*0.99);if(mn*r<6.5)r=6.5/mn;if(r>=0.999)return;
+ cells.forEach((c,i)=>{const cs=getComputedStyle(c);c.style.fontSize=(fs[i]*r)+'px';c.style.paddingLeft=(parseFloat(cs.paddingLeft)*r)+'px';c.style.paddingRight=(parseFloat(cs.paddingRight)*r)+'px'})}};
 window.pageImg=async cv=>{
  const jpg=()=>({d:cv.toDataURL('image/jpeg',0.9),f:'JPEG'});
  try{
@@ -291,6 +295,7 @@ const sp=(r.sub||tt)?mgSpan(cols,r):0,mg=sp>1;
 tr.innerHTML=(mg?`<td colspan="${sp}" style="${cs}font-weight:bold;white-space:nowrap;background:${tt?'#eef0fa':'#f3f4f8'};${tt?'font-size:15px;color:#000;':''}">${E(r.find((v,j)=>j<sp&&v!==''))}</td>`:'')+r.map((v,j)=>mg&&j<sp?'':cols[j]==='فیصدی فروش جنس'&&typeof v=='number'?barCell(v):`<td style="${cs}${cw(j)}${RB.includes(cols[j])?'color:#d00;font-weight:900;':''}${X.am[j]&&v!==''?(r.sub||r.one?'color:#000;':'color:#1d4ed8;')+'font-weight:bold;':''}${cc&&cc[j]&&v!==''?'color:'+cc[j]+';font-weight:bold;':''}${tt?'font-weight:bold;background:#eef0fa;'+(v==='جمع کل'?'font-size:15px;color:#000;':''):r.sub?'font-weight:bold;background:#f3f4f8;':''}">${E(typeof v=='number'?f(v):v)}</td>`).join('');
 t.appendChild(tr);if(!fits()){t.removeChild(tr);np();t=mt();t.appendChild(tr)}})};
 np();blk(head.replace('<!--LOGO-->',hdrCell(HF.hdr)));blocks.forEach(b=>b.sec?(cur=SET.hf[b.sec]||HF,np(),blk(b.head.replace('<!--LOGO-->',hdrCell(cur.hdr)))):b.t?tbl(b.t,b.head,b.rows,b.tot,b.cc):blk(b.h));
+pg.forEach(p=>p.querySelectorAll('table').forEach(t=>window.fitW(t,PW-48)));
 pg.forEach((p,i)=>{const ft=document.createElement('div');ft.style.cssText='position:absolute;left:0;right:0;bottom:'+ftBottom(p._ft)+'px;font-size:11px;color:#666';ft.innerHTML=ftrHtml(p._ft,'صفحه '+(i+1)+' از '+pg.length+' — '+label);p.appendChild(ft)});
 try{const doc=new window.jspdf.jsPDF({orientation:land?'l':'p',unit:'mm',format:'a4',compress:true});for(let i=0;i<pg.length;i++){const cv=await h2c(pg[i],{scale:2,backgroundColor:'#fff'}),im=await pageImg(cv);if(i)doc.addPage();doc.addImage(im.d,im.f,0,0,land?297:210,land?210:297)}
 await save(fn,doc.output('arraybuffer'))}finally{document.body.removeChild(st)}}
