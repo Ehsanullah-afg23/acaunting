@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دیتابیس حسابداری فیتینگ ۱۴۰۵</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--text:#1b2433;--muted:#6b7688;--line:#e3e8f0;--brand:#2457d6;--good:#12805c;--bad:#c2362b;--warn:#b7791f}
+@media(prefers-color-scheme:dark){:root{--bg:#0f141c;--card:#171e29;--text:#e8edf5;--muted:#93a0b4;--line:#263040;--brand:#6b93ff;--good:#3ccf9a;--bad:#ff7b6e;--warn:#e9b44c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Vazirmatn,Tahoma,sans-serif;font-size:14px}
+.hidden{display:none!important}
+.center{min-height:100vh;display:grid;place-items:center;padding:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:28px;width:100%;max-width:380px}
+.box h2{margin:0 0 6px}.box p{color:var(--muted);margin:0 0 18px;font-size:13px}
+input{width:100%;padding:11px 12px;margin-bottom:12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font:inherit;direction:ltr;text-align:left}
+button{font:inherit;cursor:pointer;border:0;border-radius:9px;padding:11px 16px;background:var(--brand);color:#fff;font-weight:600}
+.box button{width:100%}
+.err{color:var(--bad);font-size:13px;margin-top:10px;min-height:18px}
+.app{display:flex;min-height:100vh}
+aside{width:210px;background:var(--card);border-inline-end:1px solid var(--line);padding:20px 12px;flex-shrink:0}
+aside .logo{font-weight:700;font-size:16px;padding:6px 10px 18px}
+aside a{display:block;padding:10px 12px;border-radius:9px;color:var(--muted);margin-bottom:4px}
+aside a.on{background:var(--brand);color:#fff;font-weight:600}
+aside small{opacity:.7}
+main{flex:1;padding:24px;min-width:0}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:10px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px}
+header .sub{color:var(--muted);font-size:12px}
+.ghost{background:transparent;color:var(--text);border:1px solid var(--line);padding:8px 12px;font-weight:400}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi .l{color:var(--muted);font-size:12px}
+.kpi .v{font-size:20px;font-weight:700;margin-top:6px}
+.kpi .u{font-size:11px;color:var(--muted);font-weight:400}
+.good{color:var(--good)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.card h3{margin:0 0 12px;font-size:14px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.row:first-of-type{border-top:0}
+.row .m{color:var(--muted);font-size:12px}
+.empty{color:var(--muted);font-size:13px;padding:8px 0}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:5px 0 3px}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:6px}
+.bar i.n{background:var(--good)}
+.div .t{display:flex;justify-content:space-between;font-size:13px}
+.div{padding:8px 0}
+@media(max-width:800px){aside{display:none}main{padding:14px}}
+aside a{cursor:pointer}
+.tabs{display:none;gap:8px;margin-bottom:14px}
+.tabs a{flex:1;text-align:center;padding:10px;border-radius:9px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.tabs a.on{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600}
+@media(max-width:800px){.tabs{display:flex}}
+.f label{display:block;font-size:12px;color:var(--muted);margin:2px 0 5px}
+.f input,.f select{direction:rtl;text-align:right;width:100%;padding:10px 12px;margin-bottom:10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font:inherit}
+.f input[type=number],.f input[type=date]{direction:ltr;text-align:left}
+.f .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f button{width:100%}
+.brand{margin-bottom:16px}.brand b{font-size:16px}.brand .sub{color:var(--muted);font-size:12px;margin-top:3px}
+.note{font-size:13px;margin-top:10px;min-height:18px}
+</style>
+</head>
+<body>
+
+<div id="setup" class="center hidden">
+ <div class="box"><h2>اتصال به دیتابیس</h2><p>آدرس پروژه و کلید anon را از Supabase › Settings › API وارد کنید.</p>
+  <input id="cfgUrl" placeholder="https://xxxx.supabase.co">
+  <input id="cfgKey" placeholder="anon public key">
+  <button onclick="saveCfg()">ذخیره</button><div class="err" id="serr"></div></div>
+</div>
+
+<div id="login" class="center hidden">
+ <div class="box"><h2>ورود</h2><p>برای مشاهده‌ی اطلاعات وارد شوید.</p>
+  <input id="em" type="email" placeholder="ایمیل">
+  <input id="pw" type="password" placeholder="رمز عبور" onkeydown="if(event.key==='Enter')doLogin()">
+  <button onclick="doLogin()">ورود</button><div class="err" id="lerr"></div><p style="margin:14px 0 0;text-align:center"><a href="#" onclick="resetCfg();return false" style="color:var(--muted)">تغییر آدرس و کلید دیتابیس</a></p></div>
+</div>
+
+<div id="app" class="app hidden">
+ <aside>
+  <div class="logo">دیتابیس حسابداری فیتینگ ۱۴۰۵</div>
+  <a class="on" data-v="dash" onclick="nav('dash')">داشبورد</a>
+  <a>فاکتورها <small>(به‌زودی)</small></a>
+  <a data-v="prod" onclick="nav('prod')">تولید و انبار</a>
+  <a>اجاره <small>(به‌زودی)</small></a>
+  <a>چک‌ها <small>(به‌زودی)</small></a>
+  <a>گزارش‌ها <small>(به‌زودی)</small></a>
+ </aside>
+ <main>
+  <div class="brand"><b>دیتابیس حسابداری فیتینگ ۱۴۰۵</b><div class="sub">گدام کوته‌سنگی · همه‌ی داده‌های فایل اکسل · <span id="cst">در حال اتصال…</span></div></div>
+  <header>
+   <div><h1 id="ttl">داشبورد</h1><div class="sub" id="stamp"></div></div>
+   <div><button class="ghost" onclick="load()">بازخوانی</button> <button class="ghost" onclick="logout()">خروج</button></div>
+  </header>
+  <div class="tabs"><a class="on" data-v="dash" onclick="nav('dash')">داشبورد</a><a data-v="prod" onclick="nav('prod')">تولید و انبار</a></div>
+  <div id="v_dash">
+  <div class="kpis" id="kpis"></div>
+  <div class="grid">
+   <div class="card"><h3>عملکرد بخش‌ها</h3><div id="divs"></div></div>
+   <div class="card"><h3>کمبود موجودی</h3><div id="stock"></div></div>
+   <div class="card"><h3>چک‌های در انتظار</h3><div id="chq"></div></div>
+   <div class="card"><h3>اجناس اجاره‌ای برنگشته</h3><div id="rent"></div></div>
+   <div class="card"><h3>بدهکاران (طلب ما)</h3><div id="deb"></div></div>
+   <div class="card"><h3>بستانکاران (بدهی ما)</h3><div id="cred"></div></div>
+  </div></div>
+  <div id="v_prod" class="hidden"><div class="grid">
+   <div class="card f"><h3>۱. ثبت تولید</h3>
+    <label>کالای ساخته‌شده</label><select id="pr_item"></select>
+    <label>تعداد تولید</label><input id="pr_qty" type="number" inputmode="decimal" min="0">
+    <label>تحویل به انبار</label><select id="pr_wh"></select>
+    <label>تاریخ</label><input id="pr_date" type="date">
+    <label>توضیح (اختیاری)</label><input id="pr_note" type="text">
+    <button onclick="doProd()">ثبت تولید</button><div id="pm1" class="note"></div></div>
+   <div class="card f"><h3>۲. ارسال به گدام</h3>
+    <label>کالا</label><select id="tr_item"></select>
+    <label>تعداد</label><input id="tr_qty" type="number" inputmode="decimal" min="0">
+    <div class="two"><div><label>از انبار</label><select id="tr_from"></select></div><div><label>به انبار</label><select id="tr_to"></select></div></div>
+    <label>توضیح (اختیاری)</label><input id="tr_note" type="text">
+    <button onclick="doTransfer()">ثبت ارسال</button><div id="pm2" class="note"></div></div>
+   <div class="card"><h3>موجودی انبارها</h3><div id="stk"></div></div>
+   <div class="card f"><h3>۳. تعریف کالا</h3>
+    <label>نام کالا</label><input id="it_name" type="text" placeholder="مثلا: زانو ۹۰ درجه">
+    <div class="two"><div><label>کد (اختیاری)</label><input id="it_code" type="text"></div><div><label>واحد</label><input id="it_unit" type="text" value="عدد"></div></div>
+    <div class="two"><div><label>نوع</label><select id="it_kind"><option value="finished">محصول ساخته‌شده</option><option value="raw_material">ماده اولیه</option></select></div>
+    <div><label>بخش</label><select id="it_div"><option value="fitting">فتینگ</option><option value="fruit_basket">سبد میوه</option><option value="general">عمومی</option></select></div></div>
+    <div class="two"><div><label>قطر (mm)</label><input id="it_size" type="number" inputmode="decimal"></div><div><label>فشار (PN)</label><input id="it_pn" type="text" placeholder="PN10"></div></div>
+    <div class="two"><div><label>قیمت فروش</label><input id="it_sell" type="number" inputmode="decimal"></div><div><label>حداقل موجودی</label><input id="it_min" type="number" inputmode="decimal"></div></div>
+    <button onclick="addItem()">افزودن کالا</button><div id="pm3" class="note"></div></div>
+   <div class="card f"><h3>۴. دستور ساخت (مواد لازم برای ساخت ۱ واحد)</h3>
+    <label>محصول</label><select id="bm_p"></select>
+    <label>ماده اولیه</label><select id="bm_m"></select>
+    <label>مقدار برای ۱ واحد محصول</label><input id="bm_q" type="number" inputmode="decimal" step="any">
+    <button onclick="addBom()">ذخیره</button><div id="pm4" class="note"></div></div>
+  </div></div>
+ </main>
+</div>
+
+<script>
+const UNIT='تومان'; // واحد پول را اینجا تغییر دهید
+const DIV={fruit_basket:'سبد میوه',fitting:'فتینگ',rental:'اجاره',general:'عمومی'};
+let sb=null;
+const $=id=>document.getElementById(id);
+const nf=n=>Math.round(Number(n)||0).toLocaleString('fa-IR');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fd=d=>d?new Date(d).toLocaleDateString('fa-IR'):'-';
+function show(id){['setup','login','app'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function cfg(){try{return JSON.parse(localStorage.getItem('cfg')||'null')}catch(e){return null}}
+function clean(v,key){v=(v||'').trim().replace(/\s+/g,'');
+ v=v.replace(/^NEXT_PUBLIC_[A-Z_]+=/,'').replace(/^["']|["']$/g,'');return v}
+function resetCfg(){try{localStorage.removeItem('cfg')}catch(e){}show('setup')}
+function saveCfg(){
+ const u=clean($('cfgUrl').value).replace(/\/+$/,''),k=clean($('cfgKey').value);
+ if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(u)){$('serr').textContent='آدرس پروژه درست نیست. باید شبیه https://xxxx.supabase.co باشد.';return}
+ if(k.length<20){$('serr').textContent='کلید درست نیست.';return}
+ $('serr').textContent='';
+ try{localStorage.setItem('cfg',JSON.stringify({u,k}))}catch(e){}init({u,k})}
+async function init(c){
+ try{
+  if(!window.supabase)throw new Error('کتابخانه‌ی Supabase بارگذاری نشد؛ اینترنت را بررسی کنید.');
+  sb=window.supabase.createClient(c.u,c.k);
+  const {data}=await sb.auth.getSession();
+  if(data.session){show('app');load()}else show('login');
+ }catch(e){show('setup');$('serr').textContent='خطا در اتصال: '+(e.message||e)}
+}
+async function doLogin(){
+ $('lerr').textContent='';
+ const {error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+ if(error){$('lerr').textContent=/invalid login/i.test(error.message)?'ایمیل یا رمز عبور اشتباه است.':'خطا: '+error.message;return}
+ show('app');load();
+}
+async function logout(){await sb.auth.signOut();show('login')}
+const list=(el,rows,fn)=>{$(el).innerHTML=rows.length?rows.map(fn).join(''):'<div class="empty">موردی وجود ندارد ✓</div>'};
+
+async function load(){
+ if($('cst').textContent!=='متصل ✓')$('cst').textContent='در حال اتصال…';
+ try{await load2();$('cst').textContent='متصل ✓'}catch(e){$('cst').textContent='خطا در اتصال';$('stamp').textContent='خطا در دریافت اطلاعات: '+(e.message||e)}}
+async function load2(){
+ const [d,s,c,r,p]=await Promise.all([
+  sb.from('v_division_profit').select('*'),
+  sb.from('v_stock').select('*').eq('below_min',true).limit(8),
+  sb.from('v_pending_cheques').select('*').limit(8),
+  sb.from('v_rental_outstanding').select('*').limit(8),
+  sb.from('v_party_balance').select('*').neq('balance',0)
+ ]);
+ const er=[d,s,c,r,p].find(x=>x.error);if(er)throw new Error(er.error.message);
+ const dv=d.data||[],pb=p.data||[];
+ const sum=k=>dv.reduce((a,x)=>a+Number(x[k]||0),0);
+ const rec=pb.filter(x=>x.balance>0).reduce((a,x)=>a+Number(x.balance),0);
+ const pay=pb.filter(x=>x.balance<0).reduce((a,x)=>a+Math.abs(Number(x.balance)),0);
+ const net=sum('net');
+ const K=(l,v,cls='')=>`<div class="card kpi"><div class="l">${l}</div><div class="v ${cls}">${nf(v)} <span class="u">${UNIT}</span></div></div>`;
+ $('kpis').innerHTML=K('کل فروش',sum('sales'))+K('کل خرید',sum('purchases'))+K('هزینه‌ها',sum('expenses'))+
+  K('سود خالص',net,net>=0?'good':'bad')+K('طلب از مشتریان',rec,'good')+K('بدهی به تأمین‌کنندگان',pay,'bad');
+ const mx=Math.max(1,...dv.map(x=>Math.max(Number(x.sales),Number(x.purchases)+Number(x.expenses))));
+ $('divs').innerHTML=dv.map(x=>`<div class="div"><div class="t"><b>${DIV[x.division]||x.division}</b>
+  <span class="${x.net>=0?'good':'bad'}">${nf(x.net)}</span></div>
+  <div class="bar"><i class="n" style="width:${Number(x.sales)/mx*100}%"></i></div>
+  <div class="bar"><i style="width:${(Number(x.purchases)+Number(x.expenses))/mx*100}%;background:var(--bad)"></i></div>
+  <div class="m" style="color:var(--muted);font-size:11px">فروش ${nf(x.sales)} · خرید و هزینه ${nf(Number(x.purchases)+Number(x.expenses))}</div></div>`).join('')||'<div class="empty">هنوز داده‌ای ثبت نشده.</div>';
+ list('stock',s.data||[],x=>`<div class="row"><div>${esc(x.name)}<div class="m">${esc(x.warehouse)}</div></div><div class="bad">${nf(x.qty)} <span class="m">از ${nf(x.min_stock)}</span></div></div>`);
+ list('chq',c.data||[],x=>{const od=x.due_date&&new Date(x.due_date)<new Date();
+  return `<div class="row"><div>${esc(x.party_name||'-')}<div class="m">${x.direction==='received'?'دریافتی':'پرداختی'} · سررسید ${fd(x.due_date)}</div></div><div class="${od?'bad':''}">${nf(x.amount)}</div></div>`});
+ list('rent',r.data||[],x=>`<div class="row"><div>${esc(x.item)}<div class="m">${esc(x.customer)} · موعد ${fd(x.due_back_date)}</div></div><div class="${x.overdue?'bad':'warn'}">${nf(x.not_returned)} عدد${x.overdue?' ⚠':''}</div></div>`);
+ const sorted=[...pb].sort((a,b)=>b.balance-a.balance);
+ list('deb',sorted.filter(x=>x.balance>0).slice(0,5),x=>`<div class="row"><div>${esc(x.name)}</div><div class="good">${nf(x.balance)}</div></div>`);
+ list('cred',sorted.filter(x=>x.balance<0).reverse().slice(0,5),x=>`<div class="row"><div>${esc(x.name)}</div><div class="bad">${nf(Math.abs(x.balance))}</div></div>`);
+ $('stamp').textContent='آخرین بروزرسانی: '+new Date().toLocaleString('fa-IR');
+}
+
+let VIEW='dash',ITEMS=[],WH=[],STK=[];
+function nav(v){VIEW=v;$('v_dash').classList.toggle('hidden',v!=='dash');$('v_prod').classList.toggle('hidden',v!=='prod');
+ document.querySelectorAll('[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+ $('ttl').textContent=v==='dash'?'داشبورد':'تولید و انبار';v==='dash'?load():loadProd()}
+function msg(id,t,bad){const e=$(id);e.textContent=t;e.className='note '+(bad?'bad':'good')}
+const lab=x=>x.name+(x.size_mm?' '+x.size_mm+'mm':'')+(x.pressure_pn?' '+x.pressure_pn:'');
+const opt=(a,f)=>a.map(x=>`<option value="${x.id}">${esc(f(x))}</option>`).join('');
+async function loadProd(){
+ try{
+  const [i,w,s]=await Promise.all([sb.from('items').select('*').eq('active',true).order('name'),sb.from('warehouses').select('*').order('id'),sb.from('v_stock').select('*').order('name')]);
+  const er=[i,w,s].find(x=>x.error);if(er)throw new Error(er.error.message);
+  ITEMS=i.data;WH=w.data;STK=s.data;
+  const fin=ITEMS.filter(x=>x.item_kind==='finished'),raw=ITEMS.filter(x=>x.item_kind==='raw_material');
+  $('pr_item').innerHTML=opt(fin,lab);$('bm_p').innerHTML=opt(fin,lab);$('bm_m').innerHTML=opt(raw,lab);
+  $('tr_item').innerHTML=opt(ITEMS.filter(x=>x.item_kind!=='service'),lab);
+  ['pr_wh','tr_from','tr_to'].forEach(id=>$(id).innerHTML=opt(WH,x=>x.name));
+  $('tr_to').selectedIndex=Math.min(1,WH.length-1);
+  if(!$('pr_date').value)$('pr_date').value=new Date().toISOString().slice(0,10);
+  $('stk').innerHTML=STK.length?STK.map(x=>`<div class="row"><div>${esc(x.name)}<div class="m">${esc(x.warehouse)}</div></div><div class="${x.below_min?'bad':''}">${nf(x.qty)}</div></div>`).join(''):'<div class="empty">هنوز موجودی ثبت نشده.</div>';
+ }catch(e){msg('pm3','خطا: '+(e.message||e),1)}
+}
+async function doProd(){
+ const q=Number($('pr_qty').value),it=$('pr_item').value;
+ if(!it||!(q>0)){msg('pm1','کالا و تعداد را درست وارد کنید. (اگر کالایی نیست، اول در بخش ۳ تعریف کنید)',1);return}
+ const b=await sb.from('bom').select('id',{count:'exact',head:true}).eq('product_id',it);
+ if(!b.error&&!b.count&&!confirm('برای این کالا دستور ساخت (بخش ۴) تعریف نشده و مواد اولیه کم نمی‌شود. ادامه می‌دهید؟'))return;
+ const {error}=await sb.rpc('record_production',{p_item:+it,p_qty:q,p_wh:+$('pr_wh').value,p_date:$('pr_date').value||undefined,p_note:$('pr_note').value||null});
+ if(error){msg('pm1','خطا: '+error.message,1);return}
+ msg('pm1','تولید ثبت شد ✓');$('pr_qty').value='';$('pr_note').value='';loadProd();
+}
+async function doTransfer(){
+ const q=Number($('tr_qty').value),it=+$('tr_item').value,f=+$('tr_from').value,t=+$('tr_to').value;
+ if(!it||!(q>0)){msg('pm2','کالا و تعداد را درست وارد کنید.',1);return}
+ if(f===t){msg('pm2','انبار مبدأ و مقصد یکی است.',1);return}
+ const cur=STK.find(x=>x.item_id===it&&x.warehouse===(WH.find(w=>w.id===f)||{}).name);
+ if((!cur||Number(cur.qty)<q)&&!confirm('موجودی این کالا در انبار مبدأ کمتر از مقدار ارسالی است. ادامه می‌دهید؟'))return;
+ const {error}=await sb.rpc('transfer_stock',{p_item:it,p_qty:q,p_from:f,p_to:t,p_note:$('tr_note').value||null});
+ if(error){msg('pm2','خطا: '+error.message,1);return}
+ msg('pm2','ارسال ثبت شد ✓');$('tr_qty').value='';$('tr_note').value='';loadProd();
+}
+async function addItem(){
+ const n=$('it_name').value.trim();if(!n){msg('pm3','نام کالا را بنویسید.',1);return}
+ const num=id=>$(id).value===''?null:Number($(id).value);
+ const row={name:n,code:$('it_code').value.trim()||null,unit:$('it_unit').value.trim()||'عدد',item_kind:$('it_kind').value,division:$('it_div').value,
+  size_mm:num('it_size'),pressure_pn:$('it_pn').value.trim()||null,sell_price:num('it_sell'),min_stock:num('it_min')||0,
+  fitting_type:$('it_div').value==='fitting'?n:null};
+ const {error}=await sb.from('items').insert(row);
+ if(error){msg('pm3','خطا: '+error.message,1);return}
+ msg('pm3','کالا اضافه شد ✓');['it_name','it_code','it_size','it_pn','it_sell','it_min'].forEach(i=>$(i).value='');loadProd();
+}
+async function addBom(){
+ const q=Number($('bm_q').value),p=$('bm_p').value,m=$('bm_m').value;
+ if(!p||!m||!(q>0)){msg('pm4','محصول، ماده اولیه و مقدار را کامل کنید.',1);return}
+ const {error}=await sb.from('bom').upsert({product_id:+p,material_id:+m,qty_per_unit:q},{onConflict:'product_id,material_id'});
+ if(error){msg('pm4','خطا: '+error.message,1);return}
+ msg('pm4','ذخیره شد ✓');$('bm_q').value='';
+}
+const c0=cfg();
+if(c0)init(c0);else show('setup');
+setInterval(()=>{if(!$('app').classList.contains('hidden')&&VIEW==='dash')load()},60000);
+</script>
+</body>
+</html>
