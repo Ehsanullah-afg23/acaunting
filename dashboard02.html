@@ -194,7 +194,7 @@ const TABS=[['sum','داشبورد'],['cus','مشتریان'],['sales','فروش
 let FTD=null,tfo=false,TF=[],TE=null,FTD2=null,tab='sum',q='',who='',adding=false,inv=false,INV=[],PS=50,PG=1,SET={num:{},hf:{}},stype='statement',HFD=null,EDIT=null,GD=null,gsub='fit';const rateOf=c=>{const g=(SET.goods||[]).find(x=>x.c==c);return g&&+g.p>0?+g.p:((D.items.find(i=>i.c==c)||{}).p||'')};
 const mk=()=>({i:(D.items[0]||{}).c,q:'',un:'عدد',r:rateOf((D.items[0]||{}).c)});
 $('#nav').innerHTML=TABS.map(([k,v])=>`<button data-k="${k}">${v}</button>`).join('');
-$('#nav').onclick=e=>{const k=e.target.dataset.k;if(k){tab=k;pbo=false;PB=null;PBE=null;spo=false;SP=null;SPE=null;MT=null;exo=false;EX=null;EXE=null;ecat='';efrom='';eto='';kpo=false;kpick=false;KP=null;KPE=null;q='';who='';adding=false;inv=false;EDIT=null;tfo=false;TE=null;fidReset('inv');fidReset('tf');fidReset('add');PG=1;draw()}};
+$('#nav').onclick=e=>{const k=e.target.dataset.k;if(k){tab=k;pbo=false;PB=null;PBE=null;spo=false;SP=null;SPE=null;MT=null;exo=false;EX=null;EXE=null;ecat='';efrom='';eto='';kpo=false;kpick=false;KP=null;KPE=null;rfrom='';rto='';ssel='';q='';who='';adding=false;inv=false;EDIT=null;tfo=false;TE=null;fidReset('inv');fidReset('tf');fidReset('add');PG=1;draw()}};
 const tbl=(h,rows)=>`<div class="w"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.join('')}</table></div>`;
 const cls=v=>v>0?'neg':v<0?'pos':'';
 function draw(){
@@ -207,13 +207,13 @@ else if(tab=='receipts'&&rsec=='s'){h=rsecBar()+spayHTML()}else if(tab=='receipt
 else if(tab=='goods'){h=goodsHTML()}
 else if(tab=='set'){h=setHTML()}
 else if(tab=='bak'){h=`<p>همه‌ی داده‌ها در پایگاه داده‌ی مرکزی ابری ذخیره می‌شود و برای همه‌ی کاربران مجاز زنده همگام است. سوابق اصلی فقط‌خواندنی‌اند. پشتیبان دستی را اینجا بگیرید.</p><div class="f" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="dl">دانلود پشتیبان کامل (JSON)</button><button class="btn" id="dx">دانلود پشتیبان کامل (Excel)</button><button class="btn g" id="th">تغییر تم</button></div>${ADMIN?`<div class="f" style="margin-top:16px"><b>بازگردانی از پشتیبان</b><p><small class="m">فایل JSON پشتیبان را انتخاب کنید. همه‌ی داده‌های فعلی با محتوای فایل جایگزین می‌شود؛ قبل از آن به‌صورت خودکار از وضعیت فعلی یک فایل پشتیبان دانلود می‌شود.</small></p><button class="btn g" id="rs">بازگردانی از فایل JSON</button><input type="file" id="rf" accept=".json,application/json" style="display:none"></div>`:''}`}
-else{const C=CFG[tab];let R=D[tab].map((x,i)=>({x,i}));if(who)R=R.filter(o=>o.x.c==who);if(q&&tab!='expenses')R=R.filter(o=>JSON.stringify(o.x).includes(q));if(tab=='expenses')R=R.filter(o=>exOk(o.x));const tot=sum(R.map(o=>o.x));const ps=PS=='all'?Math.max(R.length,1):+PS,np=Math.max(1,Math.ceil(R.length/ps));if(PG>np)PG=np;if(PG<1)PG=1;const lim=R.slice().reverse().slice((PG-1)*ps,PG*ps);
-h=`${tab=='expenses'?exSecBar():tab=='receipts'?rsecBar():''}<div class="bar"><input id="q" placeholder="${tab=='expenses'?'جستجو در کتگوری و تفصیل':'جستجو'}" value="${E(q)}">${tab=='sales'?'<button class="btn" id="ni">+ فاکتور جدید</button>':''}${tab=='transfers'?'<button class="btn" id="nt">+ برگه‌ی انتقال</button>':''}${tab=='raw'?'<button class="btn" id="npb">+ بیل خرید جدید</button>':`<button class="btn ${tab=='sales'||tab=='transfers'?'g':''}" id="ad">${tab=='sales'||tab=='transfers'?'ردیف ساده':'+ افزودن'}</button>`}</div>${tab=='sales'||tab=='raw'||tab=='transfers'||tab=='expenses'?`<div class="bar"><button class="btn g" data-rep="${tab}:pdf">گزارش PDF</button><button class="btn g" data-rep="${tab}:xls">گزارش Excel</button></div>`:''}${who?`<p>مشتری: <b>${E(who)}</b> <a class="x" id="cw">(حذف فیلتر)</a> · <a class="x" style="color:var(--ac)" data-pdf="${E(who)}">PDF</a> · <a class="x" style="color:var(--ac)" data-xls="${E(who)}">Excel</a></p>`:''}`;
-if(tab=='raw'&&pbo)h+=pbHTML();if(tab=='expenses'){h+=exBar();if(exo)h+=exHTML()}if(tab=='sales'&&inv)h+=invHTML();if(tab=='transfers'&&tfo)h+=tfHTML();if(adding)h+=`<form id="fm">${C.form.map(([k,l,t])=>`<label>${l}${t=='item'?`<select name="${k}">${D.items.map(i=>`<option value="${E(i.c)}">${E(i.n)}</option>`).join('')}</select>`:t=='cat'?`<input name="${k}" list="cl" ${tab=='expenses'&&exLast.k?'value="'+E(exLast.k)+'"':''}>`:t=='cust'?`<input name="${k}" list="cu" required>`:`<input name="${k}" ${k=='b'&&tab=='sales'?'value="'+nextBill()+'"':k=='n'&&tab=='raw'?'value="'+nextPurch()+'"':k=='d'&&tab=='expenses'?'value="'+E(exLast.d||todayJ())+'"':''} ${t=='num'?'type="number" step="any"':''}></label>`.replace('</label>','')}</label>`).join('')}<datalist id="cu">${D.customers.map(c=>`<option value="${E(c)}">`).join('')}</datalist><datalist id="cl">${(tab=='expenses'?exCats():CATS).map(c=>`<option value="${E(c)}">`).join('')}</datalist><div class="f"><button class="btn" type="submit">ذخیره</button><button class="btn g" type="button" id="cn">انصراف</button></div></form>`;
+else{const C=CFG[tab];let R=D[tab].map((x,i)=>({x,i}));if(who)R=R.filter(o=>o.x.c==who);if(q&&tab!='expenses')R=R.filter(o=>JSON.stringify(o.x).includes(q));if(tab=='expenses')R=R.filter(o=>exOk(o.x));if(tab=='receipts')R=R.filter(o=>rdOk(o.x));const tot=sum(R.map(o=>o.x));const ps=PS=='all'?Math.max(R.length,1):+PS,np=Math.max(1,Math.ceil(R.length/ps));if(PG>np)PG=np;if(PG<1)PG=1;const lim=R.slice().reverse().slice((PG-1)*ps,PG*ps);
+h=`${tab=='expenses'?exSecBar():tab=='receipts'?rsecBar():''}<div class="bar"><input id="q" placeholder="${tab=='expenses'?'جستجو در کتگوری و تفصیل':tab=='raw'?'جستجو: فروشنده، جنس، نمبر بیل':'جستجو'}" value="${E(q)}">${tab=='sales'?'<button class="btn" id="ni">+ فاکتور جدید</button>':''}${tab=='transfers'?'<button class="btn" id="nt">+ برگه‌ی انتقال</button>':''}${tab=='raw'?'<button class="btn" id="npb">+ بیل خرید جدید</button>':`<button class="btn ${tab=='sales'||tab=='transfers'?'g':''}" id="ad">${tab=='sales'||tab=='transfers'?'ردیف ساده':'+ افزودن'}</button>`}</div>${tab=='sales'||tab=='raw'||tab=='transfers'||tab=='expenses'?`<div class="bar"><button class="btn g" data-rep="${tab}:pdf">گزارش PDF</button><button class="btn g" data-rep="${tab}:xls">گزارش Excel</button></div>`:''}${who?`<p>مشتری: <b>${E(who)}</b> <a class="x" id="cw">(حذف فیلتر)</a> · <a class="x" style="color:var(--ac)" data-pdf="${E(who)}">PDF</a> · <a class="x" style="color:var(--ac)" data-xls="${E(who)}">Excel</a></p>`:''}`;
+if(tab=='raw'&&pbo)h+=pbHTML();if(tab=='expenses'){h+=exBar();if(exo)h+=exHTML()}if(tab=='receipts')h+=rrBar('c');if(tab=='sales'&&inv)h+=invHTML();if(tab=='transfers'&&tfo)h+=tfHTML();if(adding)h+=`<form id="fm">${C.form.map(([k,l,t])=>`<label>${l}${t=='item'?`<select name="${k}">${D.items.map(i=>`<option value="${E(i.c)}">${E(i.n)}</option>`).join('')}</select>`:t=='cat'?`<input name="${k}" list="cl" ${tab=='expenses'&&exLast.k?'value="'+E(exLast.k)+'"':''}>`:t=='cust'?`<input name="${k}" list="cu" required>`:`<input name="${k}" ${k=='b'&&tab=='sales'?'value="'+nextBill()+'"':k=='n'&&tab=='raw'?'value="'+nextPurch()+'"':k=='d'&&tab=='expenses'?'value="'+E(exLast.d||todayJ())+'"':''} ${t=='num'?'type="number" step="any"':''}></label>`.replace('</label>','')}</label>`).join('')}<datalist id="cu">${D.customers.map(c=>`<option value="${E(c)}">`).join('')}</datalist><datalist id="cl">${(tab=='expenses'?exCats():CATS).map(c=>`<option value="${E(c)}">`).join('')}</datalist><div class="f"><button class="btn" type="submit">ذخیره</button><button class="btn g" type="button" id="cn">انصراف</button></div></form>`;
 h+=`<small>${R.length} ردیف · ${tab=='raw'?'جمع: '+fd(sum(R.map(o=>o.x).filter(x=>x.cur=='دالر')))+' دالر · '+f(sum(R.map(o=>o.x).filter(x=>x.cur!='دالر')))+' افغانی':'جمع مبلغ: '+f(tot)}</small>`+tbl(C.cols.map(c=>c[1]).concat(['']),lim.map(({x,i})=>`<tr>${C.cols.map(([k,,fn,nm])=>`<td class="${nm?'n':''}${k=='b'||(tab=='raw'&&k=='n')?' bn':''}">${E(fn?fn(x):x[k])}</td>`).join('')}<td>${tab=='sales'?`<a class="x" style="color:var(--ac)" data-iv="${i}">فاکتور</a> `:''}${tab=='transfers'?`<a class="x" style="color:var(--ac)" data-tv="${i}">برگه</a> ${ADMIN?`<a class="x" style="color:var(--ac)" data-te="${i}">ویرایش</a> `:''}`:''}${tab=='sales'&&ADMIN?`<a class="x" style="color:var(--ac)" data-ei="${i}">ویرایش</a> `:''}${tab=='receipts'?`<a class="x" style="color:var(--ac)" data-rp="${i}">چاپ رسید</a> `:''}${tab=='receipts'&&ADMIN?`<a class="x" style="color:var(--ac)" data-er="${i}">ویرایش</a> <a class="x" data-dr="${i}">حذف</a>`:''}${tab=='expenses'&&ADMIN&&x._id?`<a class="x" style="color:var(--ac)" data-ee="${E(x._id)}">ویرایش</a> `:''}${tab=='raw'&&ADMIN&&x.pb?`<a class="x" style="color:var(--ac)" data-eb="${E(x._id)}">ویرایش</a> `:''}${tab!='receipts'&&x.u&&ADMIN&&(tab!='raw'||x._id)?`<a class="x" data-del="${E(x._id)}">حذف</a>`:''}</td></tr>`))+pager(R.length,ps,np)}
 $('#app').innerHTML=h;wire()}
 function wire(){
-if(tab=='set')setWire();if(tab=='goods')goodsWire();tfWire();purWire();expWire();kWire();
+if(tab=='set')setWire();if(tab=='goods')goodsWire();tfWire();purWire();expWire();kWire();rrWire();
 const qi=$('#q');if(qi)qi.oninput=()=>{q=qi.value;PG=1;const p=qi.selectionStart;draw();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
 document.querySelectorAll('[data-w]').forEach(a=>a.onclick=()=>{who=a.dataset.w;tab='sales';q='';PG=1;draw()});
 const g=gbind;
@@ -771,15 +771,18 @@ const newS=!D.sellers.includes(s);if(newS&&!(await cf('فروشنده‌ی جد�
 try{if(SPE){const c0=LIVE.find(x=>x._id==SPE);if(!c0)return alert('این رسید در این بین حذف شده است');const n={...c0};delete n._id;Object.assign(n,{s,d,a,cur:SP.cur,rate,t:SP.t.trim(),eb:ME,et:Date.now()});await DB.doc('live/'+SPE).set(n)}
 else await DB.doc('live/'+fid('sp')).set({_t:'spay',u:1,by:ME,ts:Date.now(),s,d,a,cur:SP.cur,rate,t:SP.t.trim()});
 if(newS)await putList('sellers',[...(SET.sellers||[]),{n:s}]);fidReset('sp');spo=false;SPE=null;SP=null;draw();toast('رسید ذخیره شد')}catch(e){alert('ذخیره نشد: '+(e.message||e.code))}}
-function spayHTML(){let R=D.spay.map((x,i)=>({x,i}));if(q)R=R.filter(o=>JSON.stringify(o.x).includes(q));
+function spayHTML(){let R=D.spay.map((x,i)=>({x,i}));if(q)R=R.filter(o=>JSON.stringify(o.x).includes(q));R=R.filter(o=>(!ssel||o.x.s==ssel)&&rdOk(o.x));
 const ps=PS=='all'?Math.max(R.length,1):+PS,np=Math.max(1,Math.ceil(R.length/ps));if(PG>np)PG=np;if(PG<1)PG=1;const lim=R.slice().reverse().slice((PG-1)*ps,PG*ps);
 const tu=sum(R.map(o=>o.x),x=>x.usd);
-let h=`<div class="bar"><input id="q" placeholder="جستجو" value="${E(q)}">${ADMIN?'<button class="btn" id="nsp">+ رسید پول فروشنده</button>':''}</div>`;if(spo)h+=spForm();
+let h=`<div class="bar"><input id="q" placeholder="جستجو" value="${E(q)}">${ADMIN?'<button class="btn" id="nsp">+ رسید پول فروشنده</button>':''}</div>`;h+=rrBar('s');if(spo)h+=spForm();
 return h+`<small>${R.length} ردیف · جمع پرداخت (معادل دالر): ${fd(tu)} دالر</small>`+tbl(['ردیف','تاریخ','فروشنده','تفصیل','مبلغ','پول','نرخ دالر','معادل دالر',''],lim.map(({x})=>`<tr><td>${x.ri}</td><td>${E(x.d)}</td><td>${E(x.s)}</td><td>${E(x.t)}</td><td class="n">${fd(x.a)}</td><td>${E(x.cur)}</td><td class="n">${x.rate>0?fd(x.rate):''}</td><td class="n">${x.usd?fd(x.usd):''}</td><td>${ADMIN?(x.iv?`<a class="x" style="color:var(--ac)" data-eb="${E(x._id)}">ویرایش بیل</a>`:`<a class="x" style="color:var(--ac)" data-esp="${E(x._id)}">ویرایش</a> <a class="x" data-del="${E(x._id)}">حذف</a>`):''}</td></tr>`))+pager(R.length,ps,np)}
 /* ---- فروشندگان ---- */
-function sellersHTML(){const B=sbal().filter(x=>!q||x.s.includes(q));
+function billHits(qb){if(!qb.length)return '';const gb=new Map();
+qb.forEach(r=>{const k=r._id||('r'+r.ri),g=gb.get(k)||{s:r.s,d:r.d,b:r.b,cur:r.cur,id:r._id,pb:r.pb,ms:[],tot:0};g.ms.push(r.m);g.tot+=+r.a||0;gb.set(k,g)});
+return `<div class="c"><b>بیل‌های پیداشده با نمبر «${E(q)}»</b>`+tbl(['تاریخ','فروشنده','نمبر بل','مواد','جمع بیل',''],[...gb.values()].map(g=>`<tr><td>${E(g.d)}</td><td><a class="x" style="color:var(--ac)" data-sw="${E(g.s)}">${E(g.s)}</a></td><td><a class="x" style="color:var(--ac)" data-sbq="${E(g.b)}">${E(g.b)}</a></td><td>${E([...new Set(g.ms)].join('، '))}</td><td class="n">${fd(g.tot)} ${E(g.cur||'')}</td><td>${ADMIN&&g.pb?`<a class="x" style="color:var(--ac)" data-eb="${E(g.id)}">ویرایش</a>`:''}</td></tr>`))+'</div>'}
+function sellersHTML(){const qb=q?D.raw.filter(r=>String(r.b??'').includes(q)):[],sbs=new Set(qb.map(r=>r.s)),B=sbal().filter(x=>!q||x.s.includes(q)||sbs.has(x.s));
 const nz=v=>v?fd(v):'-',cl=v=>v>0.005?'neg':v<-0.005?'pos':'';
-let h=`<div class="bar"><button class="btn g" data-rep="sel:pdf">گزارش همه‌ی فروشندگان PDF</button><button class="btn g" data-rep="sel:xls">گزارش همه‌ی فروشندگان Excel</button></div><div class="bar"><input id="q" placeholder="جستجوی فروشنده" value="${E(q)}"></div>`;
+let h=`<div class="bar"><button class="btn g" data-rep="sel:pdf">گزارش همه‌ی فروشندگان PDF</button><button class="btn g" data-rep="sel:xls">گزارش همه‌ی فروشندگان Excel</button></div><div class="bar"><input id="q" placeholder="جستجوی فروشنده یا نمبر بیل" value="${E(q)}"></div>`+billHits(qb);
 if(ADMIN)h+=`<div class="c"><b>افزودن فروشنده</b><div class="bar" style="flex-wrap:wrap;margin-top:6px"><input id="sn" placeholder="نام فروشنده" style="flex:1;min-width:150px"><input id="sph" placeholder="تلفن (اختیاری)" style="width:140px"><button class="btn" id="sadd">افزودن</button></div></div>`;
 const tot=k=>sum(B,x=>x[k]);
 return h+tbl(['فروشنده','جمله خرید (دالر)','معادل افغانی','جمله پول (دالر)','افغانی پرداخت‌شده','باقی (دالر)','افغانی (خرید/پول/باقی)','گزارش',''],B.map(x=>`<tr><td><a class="x" style="color:var(--ac)" data-sw="${E(x.s)}">${E(x.s)}</a>${x.ph?`<br><small class="m">${E(x.ph)}</small>`:''}</td><td class="n">${nz(x.pu)}</td><td class="n">${x.pe?f(x.pe):'-'}</td><td class="n">${nz(x.yu)}</td><td class="n">${x.yf?f(x.yf):'-'}</td><td class="n ${cl(x.bu)}">${nz(x.bu)}</td><td class="n">${x.pa||x.ya?f(x.pa)+' / '+f(x.ya)+' / '+f(x.ba):'-'}</td><td><a class="x" style="color:var(--ac)" data-spdf="${E(x.s)}">PDF</a> · <a class="x" style="color:var(--ac)" data-sxls="${E(x.s)}">Excel</a></td><td>${ADMIN&&!x.nb&&!x.np?`<a class="x" data-sdel="${E(x.s)}">حذف</a>`:''}</td></tr>`).concat([`<tr style="font-weight:bold"><td>جمع کل</td><td class="n">${fd(tot('pu'))}</td><td class="n">${f(tot('pe'))}</td><td class="n">${fd(tot('yu'))}</td><td class="n">${f(tot('yf'))}</td><td class="n ${cl(tot('bu'))}">${fd(tot('bu'))}</td><td class="n">${f(tot('pa'))} / ${f(tot('ya'))} / ${f(tot('ba'))}</td><td></td><td></td></tr>`]))}
@@ -879,8 +882,8 @@ function rsecBar(){return `<div class="bar" style="flex-wrap:wrap">${Object.entr
 function kmerge(){const P=LIVE.filter(x=>x._t=='kpay').map(x=>({d:x.d,g:x.g,t:x.t||'',a:+x.a||0,u:1,_id:x._id,ts:x.ts||0}));
 P.sort((a,b)=>String(a.d).localeCompare(String(b.d))||a.ts-b.ts);D.kpay=P.map((x,i)=>({...x,ri:i+1}));
 const m=new Map((SET.keepers||[]).map(k=>[k.n,{n:k.n,cs:[...(k.cs||[])]}]));D.kpay.forEach(x=>{if(x.g&&!m.has(x.g))m.set(x.g,{n:x.g,cs:[]})});D.keepers=[...m.values()]}
-function kAcc(k){const set=new Set(k.cs||[]),rc=D.receipts.filter(x=>set.has(x.c)),recv=sum(rc),exp=sum(D.expenses.filter(x=>(x.w||'g')=='g')),paid=sum(D.kpay.filter(x=>x.g==k.n)),by={};
-rc.forEach(x=>by[x.c]=(by[x.c]||0)+(+x.a||0));return{recv,exp,paid,rem:recv-exp-paid,by}}
+function kAcc(k,fr,to){const ok=x=>(!fr||String(x.d)>=fr)&&(!to||String(x.d)<=to),set=new Set(k.cs||[]),rc=D.receipts.filter(x=>set.has(x.c)&&ok(x)),recv=sum(rc),ex=D.expenses.filter(x=>(x.w||'g')=='g'&&ok(x)),exp=sum(ex),kp=D.kpay.filter(x=>x.g==k.n&&ok(x)),paid=sum(kp),by={};
+rc.forEach(x=>by[x.c]=(by[x.c]||0)+(+x.a||0));return{recv,exp,paid,rem:recv-exp-paid,by,ex,kp,rc}}
 const kSave=rows=>putList('keepers',rows.map(k=>({n:k.n,cs:k.cs||[]})));
 function kpHTML(){return `<div class="c" id="kp"><b>${KPE?'ویرایش رسید پول گدام‌دار':'رسید پول گدام‌دار'}</b><div class="g2"><label>تاریخ<input id="kd" placeholder="1405/09/10" value="${E(KP.d)}"></label><label>نام گدام‌دار<input id="kg" list="kl" autocomplete="off" value="${E(KP.g)}"></label><label>تفصیل<input id="kt" value="${E(KP.t)}"></label><label>مقدار پول (افغانی)<input id="ka" type="number" step="any" value="${E(KP.a)}"></label></div><div class="bar"><button class="btn" id="kpsv" type="button">${KPE?'ذخیره‌ی تغییرات':'ذخیره رسید'}</button><button class="btn g" id="kpcn" type="button">انصراف</button></div><datalist id="kl">${D.keepers.map(k=>`<option value="${E(k.n)}">`).join('')}</datalist></div>`}
 function keeperHTML(){const ks=D.keepers;if(!kcur||!ks.some(k=>k.n==kcur))kcur=ks[0]?ks[0].n:'';const K=ks.find(k=>k.n==kcur);
@@ -889,13 +892,13 @@ if(K){h+=`<div style="margin-top:8px">${(K.cs||[]).length?K.cs.map(c=>`<span sty
  if(ADMIN&&!kpick)h+=`<div class="bar" style="margin-top:8px"><button class="btn g" id="kpk">نام مشتری: انتخاب مشتریان ▾</button></div>`;
  if(kpick)h+=`<div class="c" id="kpl" style="margin-top:8px"><input id="kfq" placeholder="جستجوی مشتری" style="width:100%;margin-bottom:6px"><div style="max-height:280px;overflow:auto">${D.customers.map(c=>`<label data-kr="${E(c)}" style="display:flex;gap:8px;padding:5px 2px;align-items:center"><input type="checkbox" data-kc="${E(c)}" ${KSEL.has(c)?'checked':''} style="width:auto"> ${E(c)}</label>`).join('')}</div><div class="bar" style="margin-top:8px"><button class="btn" id="kps" type="button">ثبت مشتریان انتخاب‌شده</button><button class="btn g" id="kpc" type="button">انصراف</button></div></div>`}
 h+='</div>';
-if(K){const A=kAcc(K);
+if(K){h+=rrBar('k');const A=kAcc(K,rfrom,rto);
  h+=`<div class="cards">${cdx('جمله آمد پول برای گدام‌دار',f(A.recv)+' افغانی')}${cdx('رسید پول گدام‌دار',f(A.paid)+' افغانی')}${cdx('مصارف گدام کوته‌سنگی',f(A.exp)+' افغانی')}${cdx(K.n+' باقی',f(A.rem)+' افغانی',cls(-A.rem))}</div>`;
  h+=`<small class="m">باقی = جمله آمد پول (رسید مشتریان انتخاب‌شده) − رسید پول گدام‌دار − مصارف گدام کوته‌سنگی</small>`;
  const by=Object.entries(A.by).sort((a,b)=>b[1]-a[1]);
  if(by.length)h+=`<details style="margin:8px 0"><summary>آمد پول به تفکیک مشتری (${by.length} مشتری)</summary>`+tbl(['مشتری','جمله رسید پول'],by.map(([c,v])=>`<tr><td>${E(c)}</td><td class="n">${f(v)}</td></tr>`).concat([`<tr style="font-weight:bold"><td>جمع</td><td class="n">${f(A.recv)}</td></tr>`]))+'</details>'}
 h+=`<div class="bar" style="margin-top:10px">${ADMIN&&ks.length?'<button class="btn" id="nkp">+ رسید پول گدام‌دار</button>':''}</div>`;if(kpo)h+=kpHTML();
-const R=D.kpay.filter(x=>!K||x.g==K.n);
+const R=D.kpay.filter(x=>(!K||x.g==K.n)&&rdOk(x));
 return h+`<small>${R.length} ردیف · جمع رسید پول گدام‌دار: ${f(sum(R))} افغانی</small>`+tbl(['ردیف','تاریخ','گدام‌دار','تفصیل','مبلغ (افغانی)',''],R.slice().reverse().map(x=>`<tr><td>${x.ri}</td><td>${E(x.d)}</td><td>${E(x.g)}</td><td>${E(x.t)}</td><td class="n">${f(x.a)}</td><td>${ADMIN?`<a class="x" style="color:var(--ac)" data-ekp="${E(x._id)}">ویرایش</a> <a class="x" data-del="${E(x._id)}">حذف</a>`:''}</td></tr>`))}
 async function saveKP(){const v=id=>$('#'+id).value,d=v('kd').trim(),g=v('kg').trim(),t=v('kt').trim(),a=+v('ka');
 if(!/^\d{4}\/\d{2}\/\d{2}$/.test(d)||!g||!(a>0))return alert('تاریخ (مثل 1405/09/10)، نام گدام‌دار و مقدار پول لازم است');
@@ -904,7 +907,7 @@ try{if(KPE){const c0=LIVE.find(x=>x._id==KPE);if(!c0)return alert('این رسی
 else await DB.doc('live/'+fid('kp')).set({_t:'kpay',u:1,by:ME,ts:Date.now(),d,g,t,a});
 if(newK)await kSave([...D.keepers,{n:g,cs:[]}]);fidReset('kp');kcur=g;kpo=false;KP=null;KPE=null;draw();toast('رسید گدام‌دار ذخیره شد')}catch(e){alert('ذخیره نشد: '+(e.message||e.code))}}
 function kWire(){const g=gbind;
-document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{rsec=b.dataset.rs;kpo=false;kpick=false;KP=null;KPE=null;spo=false;SP=null;SPE=null;adding=false;fidReset('add');q='';who='';PG=1;draw()});
+document.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{rsec=b.dataset.rs;rfrom='';rto='';ssel='';kpo=false;kpick=false;KP=null;KPE=null;spo=false;SP=null;SPE=null;adding=false;fidReset('add');q='';who='';PG=1;draw()});
 const kn=$('#kn');if(kn)kn.onchange=()=>{kcur=kn.value;kpick=false;kpo=false;draw()};
 g('#kadd',async()=>{const n=$('#knn').value.trim();if(!n)return alert('نام گدام‌دار را بنویسید');if(D.keepers.some(k=>k.n==n))return alert('این گدام‌دار قبلاً ثبت شده است');
  try{await kSave([...D.keepers,{n,cs:[]}]);kcur=n;draw();toast('گدام‌دار اضافه شد')}catch(e){alert('ذخیره نشد: '+(e.message||e.code))}});
@@ -917,6 +920,59 @@ document.querySelectorAll('[data-krm]').forEach(a=>a.onclick=async()=>{const c=a
 g('#nkp',()=>{fidReset('kp');kpo=true;KPE=null;KP={d:todayJ(),g:kcur,t:'',a:''};draw();window.scrollTo(0,0)});
 document.querySelectorAll('[data-ekp]').forEach(a=>a.onclick=()=>{const v=LIVE.find(x=>x._id==a.dataset.ekp&&x._t=='kpay');if(!v)return alert('این رسید پیدا نشد');fidReset('kp');KP={d:v.d,g:v.g,t:v.t||'',a:v.a};KPE=a.dataset.ekp;kpo=true;draw();window.scrollTo(0,0)});
 if($('#kp')){g('#kpsv',saveKP);g('#kpcn',()=>{fidReset('kp');kpo=false;KP=null;KPE=null;draw()})}}
+
+/* ===== گزارش رسید پول‌ها (PDF / Excel) ===== */
+let rfrom='',rto='',ssel='';
+const rdOk=x=>(!rfrom||String(x.d)>=rfrom)&&(!rto||String(x.d)<=rto);
+const rRange=()=>(rfrom||rto)?'بازه: از '+(rfrom||'ابتدا')+' تا '+(rto||'انتها'):'بازه: همه‌ی تاریخ‌ها';
+const byDt=(a,b)=>String(a.d).localeCompare(String(b.d));
+const sheetNamer=()=>{const names=new Set(['خلاصه']);return k=>{const b=String(k).replace(/[\\\/?*:\[\]]/g,' ').trim().slice(0,28)||'برگه';let u=b,i=2;while(names.has(u))u=b.slice(0,26)+' '+(i++);names.add(u);return u}};
+function rrBar(kind){const dates=`<input id="rfrom" placeholder="از تاریخ" value="${E(rfrom)}" style="width:110px"><input id="rto" placeholder="تا تاریخ" value="${E(rto)}" style="width:110px">`;let sel='',act=!!(rfrom||rto);
+if(kind=='c'){const cs=[...new Set(D.receipts.map(x=>x.c).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fa'));sel=`<select id="rwho" style="flex:1;min-width:140px"><option value="">همه‌ی مشتریان</option>${cs.map(c=>`<option value="${E(c)}" ${c==who?'selected':''}>${E(c)}</option>`).join('')}</select>`;act=act||!!(who||q)}
+if(kind=='s'){const ss=[...new Set(D.spay.map(x=>x.s).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fa'));sel=`<select id="ssel" style="flex:1;min-width:140px"><option value="">همه‌ی فروشندگان</option>${ss.map(c=>`<option value="${E(c)}" ${c==ssel?'selected':''}>${E(c)}</option>`).join('')}</select>`;act=act||!!(ssel||q)}
+return `<div class="bar" style="flex-wrap:wrap">${sel}${dates}${act?'<button class="btn g" id="rfc">پاک کردن فیلتر</button>':''}</div><div class="bar"><button class="btn g" data-rr="${kind}:pdf">گزارش PDF</button><button class="btn g" data-rr="${kind}:xls">گزارش Excel</button></div>`}
+function rrWire(){document.querySelectorAll('[data-sbq]').forEach(a=>a.onclick=()=>{tab='raw';q=a.dataset.sbq;PG=1;draw()});
+const rw=$('#rwho');if(rw)rw.onchange=()=>{who=rw.value;PG=1;draw()};
+const ss=$('#ssel');if(ss)ss.onchange=()=>{ssel=ss.value;PG=1;draw()};
+['rfrom','rto'].forEach(id=>{const i=$('#'+id);if(i){i.readOnly=true;i.setAttribute('inputmode','none');i.onclick=async()=>{const v=await pickDate(i.value);if(v){if(id=='rfrom')rfrom=v;else rto=v;PG=1;draw()}}}});
+gbind('#rfc',()=>{rfrom='';rto='';who='';ssel='';q='';PG=1;draw()});
+document.querySelectorAll('[data-rr]').forEach(b=>b.onclick=async()=>{const[k,t]=b.dataset.rr.split(':'),o=b.textContent;b.textContent='در حال ساخت…';
+ try{await(k=='c'?repRcC:k=='s'?repRcS:repRcK)(t)}catch(e){alert('ساخت گزارش ناموفق بود: '+(e.message||e))}b.textContent=o})}
+async function repRcC(kind){const R=D.receipts.filter(x=>rdOk(x)&&(!who||x.c==who)&&(!q||JSON.stringify(x).includes(q))).slice().sort(byDt);
+if(!R.length)return alert('با این فیلتر رسیدی ثبت نشده است');
+const tot=sum(R),m={};R.forEach(x=>{const k=x.c||'-',e=m[k]=m[k]||{n:0,a:0,rs:[]};e.n++;e.a+=+x.a||0;e.rs.push(x)});
+const by=Object.entries(m).sort((a,b)=>b[1].a-a[1].a),pc=a=>tot?(a/tot*100).toFixed(1)+'%':'0%',sub=(who?'مشتری: '+who+' · ':'')+(q?'جستجو: '+q+' · ':'')+rRange();
+if(kind=='pdf')return pdfBuild('receipt',hd('گزارش رسید پول مشتریان',who||'همه‌ی مشتریان',sub),[{h:kv([['تعداد رسید',f(R.length)],['جمع رسید پول',f(tot)+' افغانی'],['بازه',rRange().replace('بازه: ','')]],undefined,{1:'#1d4ed8'})},
+{t:'جمع به تفکیک مشتری',head:['مشتری','تعداد رسید','مبلغ','درصد'],rows:by.map(([k,e])=>[k,String(e.n),e.a,pc(e.a)]),tot:['جمع',String(R.length),tot,'100%']},
+{t:'همه‌ی رسیدها',head:['تاریخ','مشتری','تفصیل','مبلغ'],rows:R.map(x=>[x.d,x.c||'',x.t||'',x.a]),tot:['جمع','','',tot]}],'گزارش رسید پول مشتریان',fnm('گزارش-رسید-مشتریان','pdf',who));
+const nm=sheetNamer(),sh=[{n:'خلاصه',rows:[['گزارش رسید پول مشتریان'],['تاریخ گزارش',nowKd()],[sub],[],['تعداد رسید',R.length],['جمع رسید پول',tot],[],['مشتری','تعداد رسید','مبلغ','درصد']].concat(by.map(([k,e])=>[k,e.n,e.a,pc(e.a)])),cols:[34,16,16,10],money:[1,2]},
+{n:'همه‌ی رسیدها',rows:[['تاریخ','مشتری','تفصیل','مبلغ']].concat(R.map(x=>[x.d,x.c||'',x.t||'',x.a]),[['جمع','','',tot]]),money:[3]}];
+if(!who)by.forEach(([k,e])=>sh.push({n:nm(k),rows:[['تاریخ','تفصیل','مبلغ']].concat(e.rs.map(x=>[x.d,x.t||'',x.a]),[['جمع','',e.a]]),money:[2]}));
+return xlsBuild('receipt',fnm('گزارش-رسید-مشتریان','xlsx',who),sh)}
+async function repRcS(kind){const R=D.spay.filter(x=>(!ssel||x.s==ssel)&&rdOk(x)&&(!q||JSON.stringify(x).includes(q))).slice().sort(byDt);
+if(!R.length)return alert('با این فیلتر رسیدی ثبت نشده است');
+const m={};R.forEach(x=>{const k=x.s||'-',e=m[k]=m[k]||{n:0,u:0,af:0,usd:0,rs:[]};e.n++;if(x.cur=='دالر')e.u+=+x.a||0;else e.af+=+x.a||0;e.usd+=+x.usd||0;e.rs.push(x)});
+const by=Object.entries(m).sort((a,b)=>b[1].usd-a[1].usd),T=k=>sum(by.map(e=>e[1]),x=>x[k]),sub=(ssel?'فروشنده: '+ssel+' · ':'')+(q?'جستجو: '+q+' · ':'')+rRange();
+const rows=x=>[x.d,x.s||'',x.t||'',fd(x.a),x.cur,x.rate>0?fd(x.rate):'',x.usd?fd(x.usd):''];
+if(kind=='pdf')return pdfBuild('receipt',hd('گزارش رسید پول فروشندگان',ssel||'همه‌ی فروشندگان',sub),[{h:kv([['تعداد رسید',f(R.length)],['پرداخت به دالر',dl2(T('u'))],['پرداخت به افغانی',f(T('af'))+' افغانی'],['جمع معادل دالر',dl2(T('usd'))],['بازه',rRange().replace('بازه: ','')]],undefined,{3:'#1d4ed8'})},
+{t:'جمع به تفکیک فروشنده',head:['فروشنده','تعداد رسید','پرداخت دالر','پرداخت افغانی','معادل دالر'],rows:by.map(([k,e])=>[k,String(e.n),fd(e.u),f(e.af),fd(e.usd)]),tot:['جمع',String(R.length),fd(T('u')),f(T('af')),fd(T('usd'))]},
+{t:'همه‌ی رسیدها',head:['تاریخ','فروشنده','تفصیل','مبلغ','پول','نرخ دالر','معادل دالر'],rows:R.map(rows),tot:['جمع','','','','','',fd(T('usd'))]}],'گزارش رسید پول فروشندگان',fnm('گزارش-رسید-فروشندگان','pdf',ssel),true);
+const nm=sheetNamer(),H=['تاریخ','فروشنده','تفصیل','مبلغ','پول','نرخ دالر','معادل دالر'],xr=x=>[x.d,x.s||'',x.t||'',x.a,x.cur,x.rate||'',x.usd||''];
+const sh=[{n:'خلاصه',rows:[['گزارش رسید پول فروشندگان'],['تاریخ گزارش',nowKd()],[sub],[],['تعداد رسید',R.length],['جمع معادل دالر',T('usd')],[],['فروشنده','تعداد رسید','پرداخت دالر','پرداخت افغانی','معادل دالر']].concat(by.map(([k,e])=>[k,e.n,e.u,e.af,e.usd])),cols:[34,16,16,16,16],money:[1,2,3,4]},
+{n:'همه‌ی رسیدها',rows:[H].concat(R.map(xr),[['جمع','','','','','',T('usd')]]),money:[3,5,6]}];
+if(!ssel)by.forEach(([k,e])=>sh.push({n:nm(k),rows:[H].concat(e.rs.map(xr),[['جمع','','','','','',e.usd]]),money:[3,5,6]}));
+return xlsBuild('receipt',fnm('گزارش-رسید-فروشندگان','xlsx',ssel),sh)}
+async function repRcK(kind){const K=D.keepers.find(k=>k.n==kcur);if(!K)return alert('گدام‌دار انتخاب نشده است');const A=kAcc(K,rfrom,rto),kp=A.kp.slice().sort(byDt),cat=exBy(A.ex),by=Object.entries(A.by).sort((a,b)=>b[1]-a[1]);
+const sm=[['گدام‌دار',K.n],['بازه',rRange().replace('بازه: ','')],['جمله آمد پول برای گدام‌دار',f(A.recv)+' افغانی'],['رسید پول گدام‌دار',f(A.paid)+' افغانی'],['مصارف گدام کوته‌سنگی',f(A.exp)+' افغانی'],[K.n+' باقی',f(A.rem)+' افغانی']];
+if(kind=='pdf'){const bl=[{h:kv(sm,undefined,{5:'#1d4ed8'})}];
+ if(kp.length)bl.push({t:'رسید پول گدام‌دار',head:['تاریخ','تفصیل','مبلغ'],rows:kp.map(x=>[x.d,x.t||'',x.a]),tot:['جمع','',A.paid]});
+ if(by.length)bl.push({t:'آمد پول به تفکیک مشتری',head:['مشتری','مبلغ'],rows:by.map(([c,v])=>[c,v]),tot:['جمع',A.recv]});
+ if(cat.length)bl.push({t:'مصارف گدام کوته‌سنگی به تفکیک کتگوری',head:['کتگوری','تعداد ردیف','مبلغ'],rows:cat.map(([k,e])=>[k,String(e.n),e.a]),tot:['جمع',String(A.ex.length),A.exp]});
+ return pdfBuild('receipt',hd('گزارش رسید پول گدام‌دار',K.n,rRange().replace('بازه: ','')),bl,'گزارش رسید پول گدام‌دار',fnm('گزارش-رسید-گدامدار','pdf',K.n))}
+return xlsBuild('receipt',fnm('گزارش-رسید-گدامدار','xlsx',K.n),[{n:'خلاصه',rows:[['گزارش رسید پول گدام‌دار'],['تاریخ گزارش',nowKd()],[]].concat(sm),cols:[36,26]},
+{n:'رسید گدام‌دار',rows:[['تاریخ','تفصیل','مبلغ']].concat(kp.map(x=>[x.d,x.t||'',x.a]),[['جمع','',A.paid]]),money:[2]},
+{n:'آمد پول مشتریان',rows:[['مشتری','مبلغ']].concat(by.map(([c,v])=>[c,v]),[['جمع',A.recv]]),money:[1]},
+{n:'مصارف گدام',rows:[['کتگوری','تعداد ردیف','مبلغ']].concat(cat.map(([k,e])=>[k,e.n,e.a]),[['جمع',A.ex.length,A.exp]]),money:[2]}])}
 
 async function boot(){const st=m=>{const e=$('#st');if(e)e.textContent=' · '+m};
 try{const [db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
