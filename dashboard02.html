@@ -1003,7 +1003,7 @@ function jrHTML(){if(ADMIN&&jauto&&!jo&&!JEID){fidReset('jr');jo=true;JE={ty:jla
 const R=D.jr.filter(jrOk),tin=sum(R.filter(x=>x.ty=='in')),tout=sum(R.filter(x=>x.ty=='out')),cats=jcats();
 const ps=PS=='all'?Math.max(R.length,1):+PS,np=Math.max(1,Math.ceil(R.length/ps));if(PG>np)PG=np;if(PG<1)PG=1;const lim=R.slice().reverse().slice((PG-1)*ps,PG*ps);
 let h=`<div dir="rtl"><h3 style="margin:6px 0">روزنامچه ${jdv?JDV[jdv]:'تولیدات اجاره‌ای، تولیدات سبد و متفرقه'}</h3><div class="cards">${cdx('جمله آمد پول',f(tin)+' افغانی','pos')}${cdx('جمله مصارفات',f(tout)+' افغانی','neg')}${cdx('باقی (آمد − مصارف)',f(tin-tout)+' افغانی',cls(-(tin-tout)))}</div>`;
-h+=`<div class="bar" style="flex-wrap:wrap"><input id="q" placeholder="جستجو در کتگوری و تفصیل" value="${E(q)}">${ADMIN?'<button class="btn" id="njr">+ ثبت در روزنامچه</button>':''}</div>`;
+h+=`<div class="bar" style="flex-wrap:wrap"><input id="q" placeholder="جستجو در کتگوری و تفصیل" value="${E(q)}">${ADMIN?'<button class="btn" id="njr">+ ثبت در روزنامچه</button><button class="btn g" id="jrix">بارگذاری فایل Excel</button><input type="file" id="jrixf" accept=".xlsx,.xls" style="display:none">':''}</div>`;
 if(jo)h+=jrForm();
 h+=`<div class="bar" style="flex-wrap:wrap"><select id="jdv"><option value="">همه‌ی بخش‌ها</option>${Object.entries(JDV).map(([k,l])=>`<option value="${k}" ${k==jdv?'selected':''}>${l}</option>`).join('')}</select><select id="jty"><option value="">آمد پول و مصارف</option><option value="in" ${jty=='in'?'selected':''}>فقط آمد پول</option><option value="out" ${jty=='out'?'selected':''}>فقط مصارف</option></select><select id="jcat" style="flex:1;min-width:130px"><option value="">همه‌ی کتگوری‌ها</option>${cats.map(c=>`<option value="${E(c)}" ${c==jcat?'selected':''}>${E(c)}</option>`).join('')}</select><input id="jfrom" placeholder="از تاریخ" value="${E(jfrom)}" style="width:110px"><input id="jto" placeholder="تا تاریخ" value="${E(jto)}" style="width:110px">${jdv||jty||jcat||jfrom||jto||q?'<button class="btn g" id="jfc">پاک کردن فیلتر</button>':''}</div><div class="bar"><button class="btn g" data-jrr="pdf">گزارش PDF</button><button class="btn g" data-jrr="xls">گزارش Excel</button></div>`;
 const jb=Object.keys(JDV).map(k=>{const A=D.jr.filter(x=>x.dv==k&&(!jty||x.ty==jty)&&(!jcat||x.k==jcat)&&(!jfrom||String(x.d)>=jfrom)&&(!jto||String(x.d)<=jto)&&(!q||(x.k+' '+x.t).includes(q))),i=sum(A.filter(x=>x.ty=='in')),o=sum(A.filter(x=>x.ty=='out'));return `<tr><td>${JDV[k]}</td><td class="n pos">${f(i)}</td><td class="n neg">${f(o)}</td><td class="n ${cls(-(i-o))}">${f(i-o)}</td></tr>`});
@@ -1025,11 +1025,64 @@ if(kind=='pdf')return pdfBuild('other',hd('روزنامچه '+nm,'گزارش آ�
 {t:'روزنامچه',head:['تاریخ','بخش','کتگوری','تفصیل','آمد پول','مصارف'],rows:R.map(x=>[x.d,JDV[x.dv]||x.dv,x.k,x.t,x.ty=='in'?x.a:'',x.ty=='out'?x.a:'']),tot:['جمع','','','',tin,tout]}],'روزنامچه '+nm,fnm('روزنامچه-'+nm.replace(/\s+/g,'-'),'pdf'));
 return xlsBuild('other',fnm('روزنامچه-'+nm.replace(/\s+/g,'-'),'xlsx'),[{n:'خلاصه',rows:[['روزنامچه '+nm],['تاریخ گزارش',nowKd()],[sub],[]].concat(sm,[[],['بخش','آمد پول','مصارف','باقی']],bdv,[[],['کتگوری','آمد پول','مصارف','باقی']],by.map(([k,e])=>[k,e.i,e.o,e.i-e.o])),cols:[34,16,16,16],money:[1,2,3]},
 {n:'روزنامچه',rows:[['تاریخ','بخش','کتگوری','تفصیل','آمد پول','مصارف']].concat(R.map(x=>[x.d,JDV[x.dv]||x.dv,x.k,x.t,x.ty=='in'?x.a:'',x.ty=='out'?x.a:'']),[['جمع','','','',tin,tout]]),money:[4,5]}])}
+/* ---- ورود یک‌جای روزنامچه از فایل Excel سه‌شیتی ---- */
+function jrExcelDate(v){
+ if(v==null||v==='')return '';
+ if(typeof v==='string'){const z=v.trim().replace(/-/g,'/');return /^\d{4}\/\d{1,2}\/\d{1,2}$/.test(z)?z.split('/').map((x,i)=>i?x.padStart(2,'0'):x).join('/'):z}
+ if(typeof v==='number'&&window.XLSX){const d=XLSX.SSF.parse_date_code(v);if(d)return [d.y,String(d.m).padStart(2,'0'),String(d.d).padStart(2,'0')].join('/')}
+ if(v instanceof Date&&!isNaN(v))return [v.getFullYear(),String(v.getMonth()+1).padStart(2,'0'),String(v.getDate()).padStart(2,'0')].join('/');
+ return String(v).trim();
+}
+function jrExcelRows(wb){
+ const out=[];
+ wb.SheetNames.forEach(sn=>{
+  const A=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});
+  if(sn.includes('روزنامچه مصرف فتینگ')){
+   // این شیت قدیمی در فایل نمونه، تاریخ در ستون D، شرح در G و مبلغ در H دارد.
+   A.forEach((r,i)=>{if(i<12)return;const d=jrExcelDate(r[3]),t=String(r[6]??'').trim(),a=Number(r[7]);if(/^\d{4}\/\d{2}\/\d{2}$/.test(d)&&t&&Number.isFinite(a)&&a>0)out.push({sheet:sn,d,ty:'out',k:'مصارفات روزنامچه قدیمی',c:'',t,a})});
+   return;
+  }
+  let hi=-1,H=[];
+  for(let i=0;i<Math.min(A.length,40);i++){const z=(A[i]||[]).map(v=>String(v??'').trim());if(z.includes('تاریخ')&&z.some(v=>v.includes('مقدار پول'))){hi=i;H=z;break}}
+  if(hi<0)return;
+  const ix=k=>H.findIndex(v=>v===k),di=ix('تاریخ'),ki=ix('کتگوری'),ni=ix('نام'),ti=ix('تفصیل'),ai=H.findIndex(v=>v.includes('مقدار پول'));
+  const ty=sn.includes('آمد پول نقد')?'in':'out';
+  for(let i=hi+1;i<A.length;i++){const r=A[i]||[],d=jrExcelDate(r[di]),k=String(r[ki]??'').trim(),name=String(r[ni]??'').trim(),detail=String(r[ti]??'').trim(),a=Number(r[ai]);
+   if(!/^\d{4}\/\d{2}\/\d{2}$/.test(d)||!Number.isFinite(a)||a<=0)continue;
+   if(!k)continue;
+   out.push({sheet:sn,d,ty,k,c:ty==='in'?name:'',t:ty==='out'?(detail+(name?' · نام: '+name:'')):(detail||name),a});
+  }
+ });
+ return out;
+}
+async function jrExcelImport(file){
+ await ld(URL_XL);const wb=XLSX.read(await file.arrayBuffer(),{type:'array'}),rows=jrExcelRows(wb);
+ if(!rows.length)return alert('در فایل، ردیف قابل‌ثبت پیدا نشد. لطفاً ساختار و تاریخ‌ها را بررسی کنید.');
+ const cats=[...new Set(rows.map(x=>x.k))].sort((a,b)=>a.localeCompare(b,'fa'));
+ const suggest=k=>k==='اجاره ای'?'rent':k==='فروشات'?'basket':k==='متفرقه'?'misc':'';
+ const ov=document.createElement('div');ov.id='jrExcelModal';ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:120;display:flex;align-items:center;justify-content:center;padding:12px';
+ ov.innerHTML=`<div class="c" dir="rtl" style="width:100%;max-width:760px;max-height:92vh;overflow:auto;padding:16px"><h3 style="margin:0 0 6px">بررسی و ورود فایل روزنامچه</h3><p class="m" style="font-size:13px">${rows.length} ردیف قابل‌خواندن از ${wb.SheetNames.length} شیت پیدا شد. برای هر کتگوری، بخش مقصد را تعیین کنید. موارد بدون بخش انتخاب‌شده وارد نمی‌شوند.</p><div style="overflow:auto"><table><tr><th>کتگوری فایل</th><th>تعداد ردیف</th><th>بخش مقصد</th></tr>${cats.map((k,i)=>`<tr><td>${E(k)}</td><td>${rows.filter(x=>x.k===k).length}</td><td><select data-jrmap="${i}" style="min-width:160px"><option value="">انتخاب بخش</option>${Object.entries(JDV).map(([v,l])=>`<option value="${v}" ${suggest(k)===v?'selected':''}>${l}</option>`).join('')}</select></td></tr>`).join('')}</table></div><p style="font-size:12px;color:var(--mut)">نمونه ردیف‌ها: ${rows.slice(0,5).map(x=>E(x.d+' · '+x.k+' · '+x.t+' · '+f(x.a))).join(' | ')}</p><div class="bar" style="flex-wrap:wrap"><button class="btn" id="jrExcelGo">ثبت ردیف‌های انتخاب‌شده</button><button class="btn g" id="jrExcelCancel">انصراف</button></div><div id="jrExcelStatus" class="m" style="font-size:12px"></div></div>`;
+ document.body.appendChild(ov);
+ $('#jrExcelCancel').onclick=()=>ov.remove();
+ $('#jrExcelGo').onclick=async()=>{
+  const map={};cats.forEach((k,i)=>{const e=ov.querySelector(`[data-jrmap="${i}"]`);map[k]=e?e.value:''});
+  const chosen=rows.filter(x=>map[x.k]);if(!chosen.length)return alert('حداقل یک کتگوری را به یکی از سه بخش وصل کنید.');
+  const seen=new Set(D.jr.map(x=>[x.dv,x.ty,x.d,x.k,x.c||'',x.t,x.a].join('|'))),fresh=[];let dup=0;
+  chosen.forEach(x=>{const dv=map[x.k],sig=[dv,x.ty,x.d,x.k,x.c||'',x.t,x.a].join('|');if(seen.has(sig)){dup++;return}seen.add(sig);fresh.push({...x,dv})});
+  if(!fresh.length)return alert('همه‌ی ردیف‌های انتخاب‌شده قبلاً در روزنامچه ثبت شده‌اند.');
+  const btn=$('#jrExcelGo'),st=$('#jrExcelStatus');btn.disabled=true;btn.textContent='در حال ثبت…';
+  try{const docs=fresh.map((x,i)=>({path:'live/jr_'+rid(),data:{_t:'jr',dv:x.dv,ty:x.ty,d:x.d,k:x.k,c:x.c||'',t:x.t,a:x.a,u:1,by:ME,ts:Date.now()+i,src:'excel_import'}}));
+   for(let i=0;i<docs.length;i+=100){await DB.batch(docs.slice(i,i+100));st.textContent=`ثبت شد: ${Math.min(i+100,docs.length)} از ${docs.length}`}
+   ov.remove();toast(`${fresh.length} ردیف وارد شد${dup?' · '+dup+' ردیف تکراری رد شد':''}`,8000);PG=1;draw();
+  }catch(e){btn.disabled=false;btn.textContent='تلاش دوباره';st.textContent='خطا در ثبت: '+(e.message||e);}
+ };
+}
 function jrWire(){const g=gbind,sel=(id,fn)=>{const e=$('#'+id);if(e)e.onchange=()=>{fn(e.value);PG=1;draw()}};
 sel('jdv',v=>jdv=v);sel('jty',v=>jty=v);sel('jcat',v=>jcat=v);
 ['jfrom','jto'].forEach(id=>{const i=$('#'+id);if(i){i.readOnly=true;i.setAttribute('inputmode','none');i.onclick=async()=>{const v=await pickDate(i.value);if(v){if(id=='jfrom')jfrom=v;else jto=v;PG=1;draw()}}}});
 g('#jfc',()=>{jdv='';jty='';jcat='';jfrom='';jto='';q='';PG=1;draw()});
 g('#njr',()=>{fidReset('jr');jauto=true;jo=true;JEID=null;JE={ty:jlast.ty||'out',d:jlast.d||todayJ(),k:jlast.k||'',dv:jlast.dv||jdv||'rent',c:jlast.c||'',t:'',a:''};draw();window.scrollTo(0,0)});
+g('#jrix',()=>$('#jrixf')&&$('#jrixf').click());const jrf=$('#jrixf');if(jrf)jrf.onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;try{await jrExcelImport(fl)}catch(x){alert('خواندن فایل Excel ناموفق بود: '+(x.message||x))}};
 document.querySelectorAll('[data-ej]').forEach(a=>a.onclick=()=>{const v=LIVE.find(x=>x._id==a.dataset.ej&&x._t=='jr');if(!v)return alert('این مورد پیدا نشد');fidReset('jr');JE={dv:v.dv,ty:v.ty,d:v.d,k:v.k||'',c:v.c||'',t:v.t||'',a:v.a};JEID=a.dataset.ej;jo=true;draw();window.scrollTo(0,0)});
 if($('#jf')){$('#jf').onchange=e=>{if(e.target.id=='jfdv')$('#jfcw').style.display=e.target.value=='rent'?'':'none'};g('#jfsv',saveJR);g('#jfcn',()=>{fidReset('jr');jauto=false;jo=false;JE=null;JEID=null;draw()})}
 document.querySelectorAll('[data-jrr]').forEach(b=>b.onclick=async()=>{const o=b.textContent;b.textContent='در حال ساخت…';try{await repJr(b.dataset.jrr)}catch(e){alert('ساخت گزارش ناموفق بود: '+(e.message||e))}b.textContent=o});
