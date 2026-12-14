@@ -1425,6 +1425,13 @@ function parseBasketWorkbook(wb){const out=[],errors=[];const aliases={row:['ر�
    if(!c||!d||!kind||!b||!(q>0)||!u||get('r')==null||String(get('r')).trim()===''||r<0||!(a>=0)||!cur){errors.push(sn+'، ردیف '+(hi+ri+2));return}
    out.push({rowNo,d,c,kind,b,q,u,r,a,cur});});});
  return{rows:out,errors};}
+// یکسان‌سازی ساختار اقلام بیل‌های چندقلمی و ردیف‌های قدیمی/واردشده از اکسل
+function basketLines(x){
+ if(!x||typeof x!=='object')return [];
+ if(Array.isArray(x.L)&&x.L.length)return x.L.map(l=>({kind:String(l.kind??x.kind??'').trim(),q:+l.q||0,u:l.u||x.u||'عدد',r:+l.r||0,a:l.a==null?((+l.q||0)*(+l.r||0)):(+l.a||0)}));
+ if(x.kind||x.q||x.a||x.r)return [{kind:String(x.kind||'').trim(),q:+x.q||0,u:x.u||'عدد',r:+x.r||0,a:+x.a||((+x.q||0)*(+x.r||0))}];
+ return [];
+}
 function basketRows(customer){return D.basketSales.filter(x=>!customer||x.c===customer).filter(x=>!basketQ||[x.d,x.c,x.kind,x.b,x.q,x.u,x.r,x.a,x.cur].join(' ').toLocaleLowerCase('fa').includes(basketQ.toLocaleLowerCase('fa'))).slice().sort((a,b)=>String(a.d).localeCompare(String(b.d))||(a.ts||0)-(b.ts||0))}
 const basketCurrencies=rows=>[...new Set(rows.map(x=>x.cur).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fa'));
 function basketSummary(rows){const by={};rows.forEach(x=>{const c=x.cur||'نامشخص',o=by[c]||(by[c]={amount:0,qty:0,count:0});o.amount+=+x.a||0;o.qty+=+x.q||0;o.count++});return by}
