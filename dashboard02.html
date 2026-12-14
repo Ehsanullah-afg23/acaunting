@@ -285,7 +285,7 @@ const kv=(rows,b=rows.length-1,col={})=>`<table style="width:100%;border-collaps
 const AMC=['مبلغ','مبلغ خروجی','ارزش','ارزش شمارش','مبلغ تخفیف','مقدار پول موجودی','مقدار پول خروجی'],isN=v=>typeof v=='number'||/^-?[\d,.\/]+$/.test(String(v));
 function expandCols(c0,r0,t0){const add=c0.map((c,j)=>AMC.includes(c)&&!['پول','کرنسی'].includes(c0[j+1])),adu=c0.map((c,j)=>c=='تعداد'&&c0[j+1]!='واحد'),cols=[],am=[];
 const mp=[];c0.forEach((c,j)=>{mp[j]=cols.length;cols.push(c);am.push(AMC.includes(c)?1:0);if(add[j]){cols.push('کرنسی');am.push(0)}if(adu[j]){cols.push('واحد');am.push(0)}});
-const xr=r=>{const o=[];o.sub=r.sub;o.one=r.one;r.forEach((v,j)=>{o.push(v);if(add[j])o.push(v===''||v==null?'':'افغانی');if(adu[j])o.push(v===''||v==null?'':'عدد')});return o};
+const xr=r=>{const o=[];o.sub=r.sub;o.one=r.one;o.cc=r.cc;r.forEach((v,j)=>{o.push(v);if(add[j])o.push(v===''||v==null?'':'افغانی');if(adu[j])o.push(v===''||v==null?'':'عدد')});return o};
 const rows=r0.map(xr),tot=t0?xr(t0):null;if(tot)tot.forEach((v,i)=>{if(v==='جمع')tot[i]='جمع کل'});
 if(c0.includes('تاریخ')){cols.unshift('ردیف');am.unshift(0);{let n=0;rows.forEach(r=>r.unshift(r.sub?'':String(++n)))};if(tot)tot.unshift('');mp.forEach((x,i)=>mp[i]=x+1)}
 let fl=-1,best=5;
@@ -306,11 +306,11 @@ const RB=['بیل','بل','فاکتور','شماره'],cs='padding:3px 7px;borde
 const mt=()=>{const t=document.createElement('table');t.style.cssText='width:100%;border-collapse:collapse;font-size:13px;table-layout:auto';t.innerHTML='<tr>'+cols.map((x,j)=>`<th style="${cs}background:#1e2a78;color:#fff;font-weight:bold">${E(x)}</th>`).join('')+'</tr>';ct.appendChild(t);return t};let t=mt();
 X.rows.concat(X.tot?[X.tot]:[]).forEach((r,k)=>{const tt=X.tot&&k==X.rows.length,tr=document.createElement('tr');
 const sp=(r.sub||tt)?mgSpan(cols,r):0,mg=sp>1;
-tr.innerHTML=(mg?`<td colspan="${sp}" style="${cs}font-weight:bold;white-space:nowrap;background:${tt?'#eef0fa':'#f3f4f8'};${tt?'font-size:15px;color:#000;':''}">${E(r.find((v,j)=>j<sp&&v!==''))}</td>`:'')+r.map((v,j)=>mg&&j<sp?'':cols[j]==='فیصدی فروش جنس'&&typeof v=='number'?barCell(v):`<td style="${cs}${cw(j)}${RB.includes(cols[j])?'color:#d00;font-weight:900;':''}${X.am[j]&&v!==''?(r.sub||r.one?'color:#000;':'color:#1d4ed8;')+'font-weight:bold;':''}${cc&&cc[j]&&v!==''?'color:'+((r.sub||(r.one&&cc.one&&cc.one.includes(j)))?'#000':cc[j])+';font-weight:bold;':''}${tt?'font-weight:bold;background:#eef0fa;'+(v==='جمع کل'?'font-size:15px;color:#000;':''):r.sub?'font-weight:bold;background:#f3f4f8;':''}">${E(typeof v=='number'?f(v):v)}</td>`).join('');
+tr.innerHTML=(mg?`<td colspan="${sp}" style="${cs}font-weight:bold;white-space:nowrap;background:${tt?'#eef0fa':'#f3f4f8'};${tt?'font-size:15px;color:#000;':''}">${E(r.find((v,j)=>j<sp&&v!==''))}</td>`:'')+r.map((v,j)=>mg&&j<sp?'':cols[j]==='فیصدی فروش جنس'&&typeof v=='number'?barCell(v):`<td style="${cs}${cw(j)}${RB.includes(cols[j])?'color:#d00;font-weight:900;':''}${X.am[j]&&v!==''?(r.sub||r.one?'color:#000;':'color:#1d4ed8;')+'font-weight:bold;':''}${(()=>{const rc=r.cc||cc,sty=rc&&rc[j];if(!sty||v==='')return '';if(typeof sty==='object')return 'color:'+(sty.color||'#000')+';font-weight:'+(sty.bold===false?'normal':'bold')+';';return 'color:'+((r.sub||(r.one&&rc.one&&rc.one.includes(j)))?'#000':sty)+';font-weight:bold;'})()}${tt?'font-weight:bold;background:#eef0fa;'+(v==='جمع کل'?'font-size:15px;color:#000;':''):r.sub?'font-weight:bold;background:#f3f4f8;':''}">${E(typeof v=='number'?f(v):v)}</td>`).join('');
 t.appendChild(tr);if(!fits()){t.removeChild(tr);np();t=mt();t.appendChild(tr)}})};
 np();blk(head.replace('<!--LOGO-->',hdrCell(HF.hdr)));blocks.forEach(b=>b.sec?(cur=SET.hf[b.sec]||HF,np(),blk(b.head.replace('<!--LOGO-->',hdrCell(cur.hdr)))):b.t?tbl(b.t,b.head,b.rows,b.tot,b.cc):blk(b.h));
 pg.forEach(p=>p.querySelectorAll('table').forEach(t=>window.fitW(t,PW-48)));
-pg.forEach((p,i)=>{const ft=document.createElement('div');ft.style.cssText='position:absolute;left:0;right:0;bottom:'+ftBottom(p._ft)+'px;font-size:11px;color:#666';ft.innerHTML=ftrHtml(p._ft,'صفحه '+(i+1)+' از '+pg.length+' — '+label);p.appendChild(ft)});
+pg.forEach((p,i)=>{const ft=document.createElement('div');const fb=ftBottom(p._ft);ft.style.cssText='position:absolute;left:0;right:0;bottom:'+(fb===0?0:8)+'px;font-size:11px;color:#666';ft.innerHTML=ftrHtml(p._ft,'صفحه '+(i+1)+' از '+pg.length+' — '+label);p.appendChild(ft)});
 try{const doc=new window.jspdf.jsPDF({orientation:land?'l':'p',unit:'mm',format:'a4',compress:true});for(let i=0;i<pg.length;i++){const cv=await h2c(pg[i],{scale:2,backgroundColor:'#fff'}),im=await pageImg(cv);if(i)doc.addPage();doc.addImage(im.d,im.f,0,0,land?297:210,land?210:297)}
 await save(fn,doc.output('arraybuffer'))}finally{document.body.removeChild(st)}}
 function xlsPrep(s){if(!s.tbl)return s;const hd=s.rows[0];let data=s.rows.slice(1),tot=null;const l=data[data.length-1];
@@ -1243,9 +1243,26 @@ if(ADMIN)h+=`<div class="c"><b>افزودن مشتری اجاره‌ای</b><div
 const T=k=>sum(ac,o=>o.a[k]);
 return h+tbl(['مشتری','آدرس','تعداد بیل','جمله بیل‌ها','رسید پول (روزنامچه)','باقی','صورت‌حساب',''],ac.map(({c,a})=>`<tr><td>${E(c.n)}</td><td>${E(c.ad||'')}</td><td class="n">${a.n}</td><td class="n">${fd(a.tot)}</td><td class="n pos">${fd(a.rc)}</td><td class="n ${cls(a.bal)}">${fd(a.bal)}</td><td><a class="x" style="color:var(--ac)" data-rcp="${E(c.n)}">PDF</a> · <a class="x" style="color:var(--ac)" data-rcx="${E(c.n)}">Excel</a></td><td>${ADMIN&&!a.n&&!a.R.length?`<a class="x" data-rcd="${E(c.n)}">حذف</a>`:''}</td></tr>`).concat([`<tr style="font-weight:bold"><td>جمع کل</td><td></td><td class="n">${T('n')}</td><td class="n">${fd(T('tot'))}</td><td class="n">${fd(T('rc'))}</td><td class="n">${fd(T('bal'))}</td><td></td><td></td></tr>`]))+'</div>'}
 function rcuStmt(c){const a=cAcc(c),ev=[...a.B.map(x=>({d:x.d,ts:x.ts,t:'بیل '+(x.b||''),m:x.tot,r:0})),...a.R.map(x=>({d:x.d,ts:x.ts||0,t:(x.k||'رسید پول')+(x.t?' — '+x.t:''),m:0,r:+x.a||0}))].sort(rsrt);let bal=0;ev.forEach(e=>{bal+=e.m-e.r;e.bal=bal});return{a,ev,cu:D.rcust.find(x=>x.n==c)||{}}}
-async function rcuPdf(c){const{a,ev,cu}=rcuStmt(c);const goods=a.B.slice().sort(rsrt).flatMap(x=>x.L.map((l,k)=>[x.d,x.b||'-',l.i||'-',fd(l.q),l.u||'',fd(l.r),fd(l.q*l.r)]));await pdfBuild('rent_eff',hd('صورت‌حساب مشتری اجاره‌ای',c,cu.ad||''),[{h:kv([['تعداد بیل',f(a.n)],['جمله بیل‌ها',fd(a.tot)+' افغانی'],['جمله رسید پول',fd(a.rc)+' افغانی'],['باقی',fd(a.bal)+' افغانی']],undefined,{3:'#d00'})},
-{t:'تمام اجناس بیل‌های مشتری',head:['تاریخ','نمبر بیل','نوع جنس','تعداد','واحد','نرخ','مقدار پول'],rows:goods,cc:[0,'#d00','#000','#1d4ed8',0,'#15803d','#15803d'],tot:['جمع کل','','','','','',fd(a.tot)]},
-{t:'حساب جاری (بیل‌ها و رسیدها)',head:['تاریخ','شرح','بیل','رسید','باقی'],rows:ev.map(e=>[e.d,e.t,e.m?fd(e.m):'',e.r?fd(e.r):'',fd(e.bal)]),tot:['جمع','',fd(a.tot),fd(a.rc),fd(a.bal)]}],c,fnm('صورتحساب-اجاره‌ای','pdf',c))}
+async function rcuPdf(c){
+ const{a,cu}=rcuStmt(c);
+ const goods=[];
+ a.B.slice().sort(rsrt).forEach(x=>{
+  const multi=(x.L||[]).length>1;
+  (x.L||[]).forEach(l=>{
+   const row=[x.d||'',x.b||'-',l.i||'',fd(l.q),l.u||'',fd(l.r),fd((+l.q||0)*(+l.r||0))];
+   row.cc={2:{color:'#d00',bold:true},4:{color:'#15803d',bold:false},5:{color:'#15803d',bold:false}};
+   if(!multi)row.cc[7]={color:'#1d4ed8',bold:true};
+   goods.push(row);
+  });
+  if(multi){const sub=['','','جمله بیل','','','',fd(x.tot)];sub.cc={3:{color:'#1d4ed8',bold:true},7:{color:'#1d4ed8',bold:true}};goods.push(sub)}
+ });
+ const receipts=a.R.slice().sort(rsrt).map(x=>[x.d||'',(x.k||'رسید پول')+(x.t?' — '+x.t:''),fd(+x.a||0),'افغانی']);
+ await pdfBuild('rent_eff',hd('صورت‌حساب مشتری اجاره‌ای',c,cu.ad||''),[
+  {h:kv([['تعداد بیل',f(a.n)],['جمله بیل‌ها',fd(a.tot)+' افغانی'],['جمله رسید پول',fd(a.rc)+' افغانی'],['باقی',fd(a.bal)+' افغانی']],undefined,{3:'#d00'})},
+  {t:'تمام اجناس بیل‌های مشتری',head:['تاریخ','نمبر بیل','نوع جنس','تعداد','واحد','نرخ','مقدار پول'],rows:goods,tot:['جمع کل','','','','','',fd(a.tot)]},
+  {t:'رسیدهای پول مشتری',head:['تاریخ','تفصیل رسید','مبلغ','کرنسی'],rows:receipts,tot:['جمع کل رسیدها','',fd(a.rc),'افغانی'],cc:{3:{color:'#1d4ed8',bold:true}}}
+ ],c,fnm('صورتحساب-اجاره‌ای','pdf',c));
+}
 async function rcuXls(c){const{a,ev}=rcuStmt(c);await xlsBuild('rent_eff',fnm('صورتحساب-اجاره‌ای','xlsx',c),[{n:'خلاصه',rows:[['صورت‌حساب مشتری اجاره‌ای',c],['تاریخ گزارش',nowKd()],[],['جمله بیل‌ها',a.tot],['جمله رسید پول',a.rc],['باقی',a.bal]],cols:[30,22],money:[1]},
 {n:'حساب جاری',rows:[['تاریخ','شرح','بیل','رسید','باقی']].concat(ev.map(e=>[e.d,e.t,e.m||'',e.r||'',e.bal])),money:[2,3,4]},
 {n:'ریز اقلام',rows:[['تاریخ','نمبر بیل','جنس','تعداد','واحد','تعداد بوری','نرخ','مقدار پول','موتروان','نوعیت موتر','پلیت']].concat(...a.B.map(x=>x.L.map((l,k)=>[x.d,x.b,l.i,l.q,l.u,k==0&&x.bg?x.bg:'',l.r,l.q*l.r,x.drv,x.vt,x.pl]))),money:[3,6,7]}])}
