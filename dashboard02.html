@@ -1357,9 +1357,9 @@ async function exportProdCustomer(c,kind){
   const receiptRows=x.R.map((r,i)=>[i+1,r.d,'رسید پول',r.t||r.k||'رسید پول',f(r.a),cur]);
   const excelRows=[];x.B.forEach(bill=>bill.L.forEach(line=>excelRows.push([excelRows.length+1,bill.d,bill.b,line.i,+line.q||0,line.u||'عدد',prodUnitRate(line,prodKind),prodLineAmount(line,prodKind),cur])));
   const qty=x.B.reduce((n,v)=>n+v.L.reduce((q,l)=>q+(+l.q||0),0),0);
-  sections.push({t:'بردگی جنس اقلام - '+cur,head:['ردیف','تاریخ','نمبر بیل','نوع جنس','تعداد','واحد','نرخ فی واحد','مقدار پول','کرنسی'],rows:rows,tot:['جمع کل','','','',f(qty),'','',f(x.sale),cur],cc:{7:'#1d4ed8'}});
+  sections.push({t:'بردگی جنس اقلام - '+cur,head:['ردیف','تاریخ','نمبر بیل','نوع جنس','تعداد','واحد','نرخ فی واحد','مقدار پول','کرنسی'],rows:rows,tot:['جمع کل','','','',f(qty),'','',f(x.sale),cur],cc:{2:'#d00',7:'#1d4ed8'}});
   sections.push({t:'رسید پول - '+cur,head:['ردیف','تاریخ','نوع','شرح','مقدار پول','کرنسی'],rows:receiptRows,tot:['جمع رسیدها','','','',f(x.paid),cur],cc:{4:'#1d4ed8'}});
-  sections.push({h:kv([['جمله بدهکار ('+cur+')',f(x.bal)+' '+cur]])});
+  sections.push({h:kv([['جمله بدهکار ('+cur+')',f(x.bal)+' '+cur]],undefined,{0:'#d00'})});
   excel.push(
    {n:'بردگی جنس '+cur,rows:[['ردیف','تاریخ','نمبر بیل','نوع جنس','تعداد','واحد','نرخ فی واحد','مقدار پول','کرنسی'],...excelRows,['جمع کل','','','',qty,'','',x.sale,cur]],money:[6,7]},
    {n:'رسید پول '+cur,rows:[['ردیف','تاریخ','نوع','شرح','مقدار پول','کرنسی'],...receiptRows,['جمع رسیدها','','','',x.paid,cur]],money:[4]},
