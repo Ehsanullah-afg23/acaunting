@@ -1250,16 +1250,18 @@ async function rcuPdf(c){
   const multi=(x.L||[]).length>1;
   (x.L||[]).forEach(l=>{
    const row=[x.d||'',x.b||'-',l.i||'',fd(l.q),l.u||'',fd(l.r),fd((+l.q||0)*(+l.r||0))];
-   row.cc={1:{color:'#d00',bold:true},2:{color:'#000',bold:false},3:{color:'#15803d',bold:false},4:{color:'#15803d',bold:false},5:{color:'#000',bold:false},6:{color:'#1d4ed8',bold:false}};
+   // pdfBuild automatically inserts a serial-number column before date; styles use shifted indexes.
+   row.cc={1:{color:'#000',bold:false},2:{color:'#d00',bold:true},3:{color:'#000',bold:false},4:{color:'#15803d',bold:false},5:{color:'#15803d',bold:false},6:{color:'#000',bold:false},7:{color:'#1d4ed8',bold:false}};
    goods.push(row);
   });
-  if(multi){const sub=['','','جمله بیل','','','',fd(x.tot)];sub.cc={2:{color:'#000',bold:true},6:{color:'#1d4ed8',bold:true}};sub.mergeColor='#000';goods.push(sub)}
+  if(multi){const sub=['','','جمله بیل','','','',fd(x.tot)];sub.sub=true;sub.cc={3:{color:'#000',bold:true},7:{color:'#1d4ed8',bold:true}};sub.mergeColor='#000';goods.push(sub)}
  });
- const receipts=a.R.slice().sort(rsrt).map(x=>{const row=[x.d||'',(x.k||'رسید پول')+(x.t?' — '+x.t:''),fd(+x.a||0),'افغانی'];row.cc={1:{color:'#1d4ed8',bold:true},2:{color:'#1d4ed8',bold:true}};return row});
+ const receipts=a.R.slice().sort(rsrt).map(x=>{const row=[x.d||'',(x.k||'رسید پول')+(x.t?' — '+x.t:''),fd(+x.a||0),'افغانی'];row.cc={0:{color:'#000',bold:false},1:{color:'#000',bold:false},2:{color:'#1d4ed8',bold:true},3:{color:'#000',bold:false}};return row});
+ const receiptsTot=['جمع کل رسیدها','',fd(a.rc),'افغانی'];receiptsTot.cc={0:{color:'#000',bold:true},1:{color:'#000',bold:true},2:{color:'#000',bold:true},3:{color:'#000',bold:true}};
  await pdfBuild('rent_eff',hd('صورت‌حساب مشتری اجاره‌ای',c,cu.ad||''),[
-  {h:`<table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:14px">${[['تعداد بیل',f(a.n),'#000'],['جمله بیل‌ها',fd(a.tot)+' افغانی','#000'],['جمله رسید پول',fd(a.rc)+' افغانی','#1d4ed8'],['باقی',fd(a.bal)+' افغانی','#000']].map(x=>`<tr><td style="padding:4px 6px;border:1px solid #ccc;font-weight:bold">${E(x[0])}</td><td style="padding:4px 6px;border:1px solid #ccc;font-weight:bold;color:${x[2]}">${E(x[1])}</td></tr>`).join('')}</table>`},
+  {h:`<table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:14px">${[['تعداد بیل',f(a.n),'#000',false],['جمله بیل‌ها',fd(a.tot)+' افغانی','#000',false],['جمله رسید پول',fd(a.rc)+' افغانی','#1d4ed8',false],['باقی',fd(a.bal)+' افغانی','#d00',true]].map(x=>`<tr><td style="padding:4px 6px;border:1px solid #ccc;font-weight:bold;color:#000;${x[3]?'font-size:16px;':''}">${E(x[0])}</td><td style="padding:4px 6px;border:1px solid #ccc;font-weight:bold;color:${x[2]};${x[3]?'font-size:16px;':''}">${E(x[1])}</td></tr>`).join('')}</table>`},
   {t:'تمام اجناس بیل‌های مشتری',head:['تاریخ','نمبر بیل','نوع جنس','تعداد','واحد','نرخ','مقدار پول'],rows:goods,tot:['جمع کل','','','','','',fd(a.tot)]},
-  {t:'رسیدهای پول مشتری',head:['تاریخ','تفصیل رسید','مبلغ','کرنسی'],rows:receipts,tot:['جمع کل رسیدها','',fd(a.rc),'افغانی'],cc:{3:{color:'#1d4ed8',bold:true}}}
+  {t:'رسیدهای پول مشتری',head:['تاریخ','تفصیل رسید','مبلغ','کرنسی'],rows:receipts.map(r=>{r.cc={1:{color:'#000',bold:false},2:{color:'#000',bold:false},3:{color:'#1d4ed8',bold:true},4:{color:'#000',bold:false}};return r}),tot:(()=>{const z=['جمع کل رسیدها','',fd(a.rc),'افغانی'];z.cc={1:{color:'#000',bold:true},2:{color:'#000',bold:true},3:{color:'#000',bold:true},4:{color:'#000',bold:true}};return z})()}
  ],c,fnm('صورتحساب-اجاره‌ای','pdf',c));
 }
 async function rcuXls(c){const{a,ev}=rcuStmt(c);await xlsBuild('rent_eff',fnm('صورتحساب-اجاره‌ای','xlsx',c),[{n:'خلاصه',rows:[['صورت‌حساب مشتری اجاره‌ای',c],['تاریخ گزارش',nowKd()],[],['جمله بیل‌ها',a.tot],['جمله رسید پول',a.rc],['باقی',a.bal]],cols:[30,22],money:[1]},
