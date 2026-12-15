@@ -1238,7 +1238,7 @@ return xlsBuild('rent_eff',fnm('گزارش-بیل-اجاره‌ای','xlsx',rbw)
 {n:'به تفکیک بیل',rows:[['تاریخ','مشتری','نوع جنس','نمبر بیل','تعداد','واحد','نرخ','مقدار پول','کرنسی']].concat(rbLines(R,1),[['جمع کل','','','','','','',fd(tot),'افغانی']])}])}
 /* ---- مشتریان اجاره‌ای ---- */
 function rcuHTML(){const L=D.rcust.filter(c=>!q||c.n.includes(q)),ac=L.map(c=>({c,a:cAcc(c.n)}));
-let h=`<div dir="rtl"><div class="bar" style="flex-wrap:wrap"><input id="q" placeholder="جستجوی مشتری" value="${E(q)}">${ADMIN?'<button class="btn g" id="rimp">ورود حساب از فایل Excel</button><input type="file" id="rimpf" accept=".xlsx,.xls" style="display:none">':''}</div>`;
+let h=`<div dir="rtl"><div class="bar" style="flex-wrap:wrap"><input id="q" placeholder="جستجوی مشتری" value="${E(q)}"><button class="btn g" id="rcAllPdf">گزارش کلی PDF</button><button class="btn g" id="rcAllXls">گزارش کلی Excel</button>${ADMIN?'<button class="btn g" id="rimp">ورود حساب از فایل Excel</button><input type="file" id="rimpf" accept=".xlsx,.xls" style="display:none">':''}</div>`;
 if(ADMIN)h+=`<div class="c"><b>افزودن مشتری اجاره‌ای</b><div class="bar" style="flex-wrap:wrap;margin-top:6px"><input id="rcn" placeholder="نام مشتری" style="flex:1;min-width:140px"><input id="rca" placeholder="آدرس (اختیاری)" style="flex:1;min-width:140px"><button class="btn" id="rcadd">افزودن</button></div></div>`;
 const T=k=>sum(ac,o=>o.a[k]);
 return h+tbl(['مشتری','آدرس','تعداد بیل','جمله بیل‌ها','رسید پول (روزنامچه)','باقی','صورت‌حساب',''],ac.map(({c,a})=>`<tr><td>${E(c.n)}</td><td>${E(c.ad||'')}</td><td class="n">${a.n}</td><td class="n">${fd(a.tot)}</td><td class="n pos">${fd(a.rc)}</td><td class="n ${cls(a.bal)}">${fd(a.bal)}</td><td><a class="x" style="color:var(--ac)" data-rcp="${E(c.n)}">PDF</a> · <a class="x" style="color:var(--ac)" data-rcx="${E(c.n)}">Excel</a></td><td>${ADMIN&&!a.n&&!a.R.length?`<a class="x" data-rcd="${E(c.n)}">حذف</a>`:''}</td></tr>`).concat([`<tr style="font-weight:bold"><td>جمع کل</td><td></td><td class="n">${T('n')}</td><td class="n">${fd(T('tot'))}</td><td class="n">${fd(T('rc'))}</td><td class="n">${fd(T('bal'))}</td><td></td><td></td></tr>`]))+'</div>'}
@@ -1250,15 +1250,14 @@ async function rcuPdf(c){
   const multi=(x.L||[]).length>1;
   (x.L||[]).forEach(l=>{
    const row=[x.d||'',x.b||'-',l.i||'',fd(l.q),l.u||'',fd(l.r),fd((+l.q||0)*(+l.r||0))];
-   row.cc={1:{color:'#d00',bold:true},3:{color:'#15803d',bold:false},4:{color:'#15803d',bold:false},5:{color:'#000',bold:false},6:{color:'#000',bold:false}};
-   if(!multi)row.cc[6]={color:'#1d4ed8',bold:true};
+   row.cc={1:{color:'#d00',bold:true},2:{color:'#000',bold:false},3:{color:'#15803d',bold:false},4:{color:'#15803d',bold:false},5:{color:'#000',bold:false},6:{color:'#1d4ed8',bold:false}};
    goods.push(row);
   });
-  if(multi){const sub=['','','جمله بیل','','','',fd(x.tot)];sub.cc={6:{color:'#1d4ed8',bold:true}};sub.mergeColor='#1d4ed8';goods.push(sub)}
+  if(multi){const sub=['','','جمله بیل','','','',fd(x.tot)];sub.cc={2:{color:'#000',bold:true},6:{color:'#1d4ed8',bold:true}};sub.mergeColor='#000';goods.push(sub)}
  });
- const receipts=a.R.slice().sort(rsrt).map(x=>[x.d||'',(x.k||'رسید پول')+(x.t?' — '+x.t:''),fd(+x.a||0),'افغانی']);
+ const receipts=a.R.slice().sort(rsrt).map(x=>{const row=[x.d||'',(x.k||'رسید پول')+(x.t?' — '+x.t:''),fd(+x.a||0),'افغانی'];row.cc={1:{color:'#1d4ed8',bold:true},2:{color:'#1d4ed8',bold:true}};return row});
  await pdfBuild('rent_eff',hd('صورت‌حساب مشتری اجاره‌ای',c,cu.ad||''),[
-  {h:kv([['تعداد بیل',f(a.n)],['جمله بیل‌ها',fd(a.tot)+' افغانی'],['جمله رسید پول',fd(a.rc)+' افغانی'],['باقی',fd(a.bal)+' افغانی']],undefined,{3:'#d00'})},
+  {h:`<table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:14px">${[['تعداد بیل',f(a.n),'#000'],['جمله بیل‌ها',fd(a.tot)+' افغانی','#000'],['جمله رسید پول',fd(a.rc)+' افغانی','#1d4ed8'],['باقی',fd(a.bal)+' افغانی','#000']].map(x=>`<tr><td style="padding:4px 6px;border:1px solid #ccc;font-weight:bold">${E(x[0])}</td><td style="padding:4px 6px;border:1px solid #ccc;font-weight:bold;color:${x[2]}">${E(x[1])}</td></tr>`).join('')}</table>`},
   {t:'تمام اجناس بیل‌های مشتری',head:['تاریخ','نمبر بیل','نوع جنس','تعداد','واحد','نرخ','مقدار پول'],rows:goods,tot:['جمع کل','','','','','',fd(a.tot)]},
   {t:'رسیدهای پول مشتری',head:['تاریخ','تفصیل رسید','مبلغ','کرنسی'],rows:receipts,tot:['جمع کل رسیدها','',fd(a.rc),'افغانی'],cc:{3:{color:'#1d4ed8',bold:true}}}
  ],c,fnm('صورتحساب-اجاره‌ای','pdf',c));
@@ -1266,6 +1265,15 @@ async function rcuPdf(c){
 async function rcuXls(c){const{a,ev}=rcuStmt(c);await xlsBuild('rent_eff',fnm('صورتحساب-اجاره‌ای','xlsx',c),[{n:'خلاصه',rows:[['صورت‌حساب مشتری اجاره‌ای',c],['تاریخ گزارش',nowKd()],[],['جمله بیل‌ها',a.tot],['جمله رسید پول',a.rc],['باقی',a.bal]],cols:[30,22],money:[1]},
 {n:'حساب جاری',rows:[['تاریخ','شرح','بیل','رسید','باقی']].concat(ev.map(e=>[e.d,e.t,e.m||'',e.r||'',e.bal])),money:[2,3,4]},
 {n:'ریز اقلام',rows:[['تاریخ','نمبر بیل','جنس','تعداد','واحد','تعداد بوری','نرخ','مقدار پول','موتروان','نوعیت موتر','پلیت']].concat(...a.B.map(x=>x.L.map((l,k)=>[x.d,x.b,l.i,l.q,l.u,k==0&&x.bg?x.bg:'',l.r,l.q*l.r,x.drv,x.vt,x.pl]))),money:[3,6,7]}])}
+async function rcuAllReport(kind){
+ const rows=D.rcust.map(c=>({c,a:cAcc(c.n)})).filter(x=>x.a.n||x.a.R.length||x.a.tot||x.a.rc);
+ if(!rows.length)return alert('برای گزارش کلی مشتریان اجاره‌ای اطلاعاتی موجود نیست');
+ const head=['نام مشتری','تعداد بیل','جمله بیل‌ها','جمله رسید پول','باقی','آدرس'];
+ const data=rows.map(x=>[x.c.n,x.a.n,x.a.tot,x.a.rc,x.a.bal,x.c.ad||'']);
+ const total=['جمع کل',sum(rows,x=>x.a.n),sum(rows,x=>x.a.tot),sum(rows,x=>x.a.rc),sum(rows,x=>x.a.bal),''];
+ if(kind==='pdf')return pdfBuild('rent_eff',hd('گزارش کلی مشتریان اجاره‌ای','تمام مشتریان','تعداد مشتریان: '+rows.length),[{t:'خلاصه حساب مشتریان اجاره‌ای',head,rows:data,tot:total,cc:{1:{color:'#000',bold:true},2:{color:'#1d4ed8',bold:true},3:{color:'#1d4ed8',bold:true},4:{color:'#000',bold:true}}}],'گزارش کلی مشتریان اجاره‌ای',fnm('گزارش-کلی-مشتریان-اجاره‌ای','pdf'));
+ return xlsBuild('rent_eff',fnm('گزارش-کلی-مشتریان-اجاره‌ای','xlsx'),[{n:'مشتریان اجاره‌ای',rows:[['گزارش کلی مشتریان اجاره‌ای'],['تاریخ گزارش',nowKd()],['تعداد مشتریان',rows.length],[],head,...data,total],money:[2,3,4]}]);
+}
 /* ---- اجناس اجاره‌ای ---- */
 function ritHTML(){if(!RIT)RIT=D.ritems.map(e=>({n:e.n,u:e.u||e.lu||'درجن',r:e.r||'',nb:e.nb||0,q:e.q||0,lr:e.lr,ld:e.ld}));const us=u=>[...new Set(RUNITS.concat([u]))];
 const rows=RIT.map((e,i)=>`<tr><td>${i+1}</td><td>${E(e.n)}</td><td>${ADMIN?`<select data-ri="${i}.u">${us(e.u).map(u=>`<option ${e.u==u?'selected':''}>${E(u)}</option>`).join('')}</select>`:E(e.u)}</td><td>${ADMIN?`<input type="number" step="any" data-ri="${i}.r" value="${E(e.r)}" style="width:90px;text-align:center">`:fd(e.r)}</td><td class="n">${e.lr!=null?fd(e.lr):'-'}</td><td>${E(e.ld||'-')}</td><td class="n">${e.nb}</td><td class="n">${fd(e.q)}</td><td>${ADMIN&&!e.nb?`<a class="x" data-rid="${i}">✕</a>`:''}</td></tr>`);
@@ -1312,6 +1320,7 @@ if($('#rb')){rbRl();rbCalc();const pb=$('#rb');
  pb.onclick=e=>{const k=e.target.dataset.rrm;if(k!=null){rbRead();RB.L.splice(+k,1);if(!RB.L.length)RB.L.push(newRL());rbRl();rbCalc()}else setTimeout(rbCalc,300)};
  g('#rba',()=>{rbRead();RB.L.push(newRL());rbRl();rbCalc()});g('#rbsv',saveRB);g('#rbcn',()=>{fidReset('rb');rbo=false;RBE=null;RB=null;draw()});
 }
+g('#rcAllPdf',()=>rcuAllReport('pdf'));g('#rcAllXls',()=>rcuAllReport('xls'));
 document.querySelectorAll('[data-rcp]').forEach(a=>a.onclick=async()=>{toast('در حال ساخت صورت‌حساب…',90000);try{await rcuPdf(a.dataset.rcp)}catch(e){alert('ساخت گزارش ناموفق بود: '+(e.message||e))}});
 document.querySelectorAll('[data-rcx]').forEach(a=>a.onclick=async()=>{try{await rcuXls(a.dataset.rcx)}catch(e){alert('ساخت گزارش ناموفق بود: '+(e.message||e))}});
 g('#rcadd',async()=>{const n=$('#rcn').value.trim();if(!n)return alert('نام مشتری را بنویسید');if(D.rcust.some(x=>x.n==n))return alert('این مشتری قبلاً ثبت شده است');try{await putList('rcust',[...D.rcust.map(x=>({n:x.n,ad:x.ad||''})),{n,ad:$('#rca').value.trim()}]);toast('مشتری اضافه شد')}catch(e){alert('ذخیره نشد: '+(e.message||e.code))}});
