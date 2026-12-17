@@ -620,7 +620,7 @@ if(EDIT&&b!=String(EDIT.b)){if(D.sales.some(x=>sameBill(x.b,b)))return alert('ب
 try{const l=await DB.doc('locks/bill_'+b).acquire({holder:ME||'u',ttlMs:600000});if(!l.acquired)return alert('بیل موجود است')}catch(e){}}
 try{if(EDIT){if(EDIT.id){const cur=LIVE.find(x=>x._id==EDIT.id);if(!cur)return alert('این فاکتور در این بین حذف شده است');
 if((cur.et||0)!=(EDIT.et||0))return alert('این فاکتور هم‌زمان توسط کاربر دیگری ویرایش شد؛ آن را دوباره باز کنید');
-const n={...cur};delete n._id;if(b!=String(cur.b)&&cur.ov&&cur.ob==null)n.ob=String(cur.b);Object.assign(n,{b,d,td,dc,pay,L,pv,eb:ME,et:Date.now(),ec:(cur.ec||0)+1});await DB.doc('live/'+EDIT.id).set(n)}
+const n={...cur};delete n._id;if(b!=String(cur.b)&&cur.ov&&cur.ob==null)n.ob=String(cur.b);Object.assign(n,{c,b,d,td,dc,pay,L,pv,eb:ME,et:Date.now(),ec:(cur.ec||0)+1});await DB.doc('live/'+EDIT.id).set(n)}
 else{if(LIVE.some(v=>v._t=='invoice'&&v.ov&&(v.oc||v.c)==EDIT.c&&String(v.ob!=null?v.ob:v.b)==String(EDIT.b)))return alert('این فاکتور هم‌زمان توسط کاربر دیگری ویرایش شد؛ آن را دوباره باز کنید');
 await DB.doc('live/'+fid('inv')).set({_t:'invoice',ov:1,u:1,by:ME,ts:Date.now(),c,oc:EDIT.c,b,ob:String(EDIT.b),d,td,pv,dc,pay,L,eb:ME,et:Date.now(),ec:1})}}
 else{if(D.sales.some(x=>sameBill(x.b,b)))return alert('بیل موجود است');
